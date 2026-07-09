@@ -4,6 +4,7 @@ import com.thosem.abiijava.entity.auth.User;
 import com.thosem.abiijava.exception.BadRequestException;
 import com.thosem.abiijava.exception.ResourceNotFoundException;
 import com.thosem.abiijava.repository.auth.UserRepository;
+import com.thosem.abiijava.service.account.AccountNavigationService;
 import com.thosem.abiijava.service.verification.VerificationCodeService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -18,10 +19,12 @@ public class PasswordUpdateController {
 
     private final VerificationCodeService verificationCodeService;
     private final UserRepository userRepository;
+    private final AccountNavigationService accountNavigationService;
 
-    public PasswordUpdateController(VerificationCodeService verificationCodeService, UserRepository userRepository) {
+    public PasswordUpdateController(VerificationCodeService verificationCodeService, UserRepository userRepository, AccountNavigationService accountNavigationService) {
         this.verificationCodeService = verificationCodeService;
         this.userRepository = userRepository;
+        this.accountNavigationService = accountNavigationService;
     }
 
     @GetMapping("/password/update")
@@ -49,7 +52,7 @@ public class PasswordUpdateController {
         try {
             verificationCodeService.updatePassword(currentUser(authentication), currentPassword, code, password, confirmPassword);
             redirectAttributes.addFlashAttribute("success", "Password updated successfully.");
-            return "redirect:/";
+            return "redirect:" + accountNavigationService.dashboardUrl(authentication);
         } catch (BadRequestException ex) {
             model.addAttribute("error", ex.getMessage());
             return "auth/update-password";

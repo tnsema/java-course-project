@@ -16,7 +16,8 @@ import com.thosem.abiijava.service.verification.VerificationCodeService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
+import com.thosem.abiijava.service.security.SecurityAuditService;
+import com.thosem.abiijava.service.security.PasswordPolicyService;
 
 @Service
 public class RegistrationService {
@@ -30,6 +31,8 @@ public class RegistrationService {
     private final NotificationService notificationService;
     private final UserPreferenceService userPreferenceService;
     private final VerificationCodeService verificationCodeService;
+    private final SecurityAuditService auditService;
+    private final PasswordPolicyService passwordPolicyService;
 
     public RegistrationService(
             UserRepository userRepository,
@@ -38,7 +41,9 @@ public class RegistrationService {
             PasswordEncoder passwordEncoder,
             NotificationService notificationService,
             UserPreferenceService userPreferenceService,
-            VerificationCodeService verificationCodeService
+            VerificationCodeService verificationCodeService,
+            SecurityAuditService auditService,
+            PasswordPolicyService passwordPolicyService
     ) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
@@ -47,28 +52,28 @@ public class RegistrationService {
         this.notificationService = notificationService;
         this.userPreferenceService = userPreferenceService;
         this.verificationCodeService = verificationCodeService;
+        this.auditService = auditService;
+        this.passwordPolicyService = passwordPolicyService;
     }
 
     @Transactional
-    public User register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+    public RegistrationResult register(RegisterRequest request) {
+        String email = request.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+        if (userRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("Email already exists.");
-        }
-
-        if (StringUtils.hasText(request.getPhone()) && userRepository.existsByPhone(request.getPhone())) {
-            throw new DuplicateResourceException("Phone already exists.");
         }
 
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new BadRequestException("Passwords do not match.");
         }
+        passwordPolicyService.validate(request.getPassword(), email);
 
         Role studentRole = roleRepository.findByName(STUDENT_ROLE)
                 .orElseThrow(() -> new ResourceNotFoundException("Default STUDENT role is missing."));
 
         User user = new User(
-                request.getEmail(),
-                StringUtils.hasText(request.getPhone()) ? request.getPhone() : null,
+                email,
+                null,
                 passwordEncoder.encode(request.getPassword())
         );
         user.addRole(studentRole);
@@ -77,16 +82,19 @@ public class RegistrationService {
 
         Profile profile = new Profile(
                 savedUser,
-                request.getFirstName(),
+                request.getFirstName().trim(),
                 null,
-                request.getLastName()
+                request.getLastName().trim()
         );
         profileRepository.save(profile);
 
         userPreferenceService.createDefaultPreferences(savedUser);
         notificationService.notifyInApp(savedUser, "Welcome to ABII", "Your ABII account has been created.");
-        verificationCodeService.sendEmailVerificationCode(savedUser);
+        boolean verificationEmailSent = verificationCodeService.sendEmailVerificationCode(savedUser);
+        auditService.success("STUDENT_REGISTERED", savedUser.getPublicId(), null);
 
-        return savedUser;
+        return new RegistrationResult(savedUser, verificationEmailSent);
     }
+
+    public record RegistrationResult(User user, boolean verificationEmailSent) {}
 }

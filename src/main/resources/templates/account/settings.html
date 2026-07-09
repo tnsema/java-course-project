@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/base :: base('Settings', ~{::main})}">
+<main class="account-page">
+    <div th:replace="~{fragments/app-header :: appHeader}"></div>
+    <div class="settings-shell">
+        <aside class="settings-sidebar" aria-label="Settings navigation">
+            <div class="settings-sidebar-heading">
+                <span class="settings-avatar"><i class="bi bi-person-fill"></i></span>
+                <div>
+                    <strong th:text="${profile.firstName + ' ' + profile.lastName}">Account owner</strong>
+                    <small th:text="${user.email}">email@example.com</small>
+                </div>
+            </div>
+            <p class="settings-menu-label">Account</p>
+            <nav class="settings-side-nav">
+                <button type="button" data-settings-tab="account"><i class="bi bi-person"></i>Account details</button>
+                <button type="button" data-settings-tab="security"><i class="bi bi-shield-lock"></i>Security</button>
+                <button type="button" data-settings-tab="notifications"><i class="bi bi-bell"></i>Notifications</button>
+                <button type="button" data-settings-tab="appearance"><i class="bi bi-palette"></i>Appearance</button>
+            </nav>
+            <div class="settings-security-note">
+                <i class="bi bi-shield-check"></i>
+                <div><strong>Account protection</strong><small>Review your security settings regularly.</small></div>
+            </div>
+        </aside>
+
+        <section class="settings-content">
+            <header class="settings-page-heading">
+                <div>
+                    <p class="eyebrow">Your account</p>
+                    <h1>Settings</h1>
+                    <p>Manage your account, security and communication preferences.</p>
+                </div>
+                <a class="btn btn-outline-primary" th:href="@{/profile}"><i class="bi bi-person"></i> View profile</a>
+            </header>
+
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="alert alert-warning d-flex gap-2" th:if="${param.mfaRequired}">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>Two-factor authentication is required for privileged ABII accounts. Complete setup to continue.</span>
+            </div>
+
+            <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+                <button type="button" role="tab" data-settings-tab="account">My details</button>
+                <button type="button" role="tab" data-settings-tab="security">Security</button>
+                <button type="button" role="tab" data-settings-tab="notifications">Notifications</button>
+                <button type="button" role="tab" data-settings-tab="appearance">Appearance</button>
+            </div>
+
+            <section class="settings-panel" data-settings-panel="account">
+                <div class="settings-section-title">
+                    <div><h2>Account details</h2><p>Your identity and contact information used across ABII.</p></div>
+                    <span class="status-pill status-good"><i class="bi bi-check-circle"></i> Active</span>
+                </div>
+                <div class="settings-data-grid">
+                    <div><span>Full name</span><strong th:text="${profile.firstName + (profile.middleName == null ? ' ' : ' ' + profile.middleName + ' ') + profile.lastName}">Name</strong></div>
+                    <div><span>Email address</span><strong th:text="${user.email}">email@example.com</strong></div>
+                    <div><span>Phone number</span><strong th:text="${user.phone == null ? 'Not provided' : user.phone}">Not provided</strong></div>
+                    <div><span>Account role</span><strong th:text="${#strings.listJoin(user.roles.![name], ', ')}">STUDENT</strong></div>
+                </div>
+                <div class="settings-action-row">
+                    <div><h3>Public profile</h3><p>Review the personal details visible in your ABII profile.</p></div>
+                    <a class="btn btn-light" th:href="@{/profile}">Open profile <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </section>
+
+            <section class="settings-panel" data-settings-panel="security">
+                <div class="settings-section-title">
+                    <div><h2>Sign-in and security</h2><p>Protect access to your account and review recovery options.</p></div>
+                    <span class="status-pill" th:classappend="${mfaEnabled} ? 'status-good' : 'status-warning'">
+                        <i class="bi" th:classappend="${mfaEnabled} ? 'bi-shield-check' : 'bi-shield-exclamation'"></i>
+                        <span th:text="${mfaEnabled} ? 'Protected' : 'Action needed'">Status</span>
+                    </span>
+                </div>
+
+                <div class="security-feature">
+                    <span class="feature-icon"><i class="bi bi-phone"></i></span>
+                    <div class="feature-copy">
+                        <div class="feature-title-line">
+                            <h3>Authenticator app</h3>
+                            <span class="status-dot-label" th:classappend="${mfaEnabled} ? 'enabled' : ''"
+                                  th:text="${mfaEnabled} ? 'Enabled' : 'Not enabled'">Not enabled</span>
+                        </div>
+                        <p>Use a rotating six-digit code from Google Authenticator, Microsoft Authenticator, Authy or 1Password.</p>
+                        <p class="small text-muted mb-0" th:if="${mfaMandatory}"><i class="bi bi-lock-fill"></i> Required for your role.</p>
+                    </div>
+                    <a th:if="${!mfaEnabled}" class="btn btn-primary" th:href="@{/settings/mfa/setup}">
+                        Set up authenticator
+                    </a>
+                </div>
+
+                <div class="security-feature" th:if="${mfaEnabled}">
+                    <span class="feature-icon"><i class="bi bi-key"></i></span>
+                    <div class="feature-copy">
+                        <h3>Recovery codes</h3>
+                        <p>Use a recovery code if your authenticator device is unavailable.</p>
+                        <strong th:text="${remainingRecoveryCodes + ' of 10 codes remaining'}">10 codes remaining</strong>
+                    </div>
+                    <button class="btn btn-light" type="button" data-bs-toggle="modal" data-bs-target="#recoveryModal">Generate new codes</button>
+                </div>
+
+                <div class="recovery-codes-card" th:if="${recoveryCodes != null}">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-download"></i>
+                        <div><h3>Save your recovery codes now</h3><p>Each code works once. Store them in a password manager; they will not be shown again.</p></div>
+                    </div>
+                    <div class="recovery-code-grid" id="recoveryCodes">
+                        <code th:each="recoveryCode : ${recoveryCodes}" th:text="${recoveryCode}">ABCD-EFGH-JKLM</code>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm" type="button" data-copy-recovery>
+                        <i class="bi bi-copy"></i> Copy all codes
+                    </button>
+                </div>
+
+                <div class="settings-action-row">
+                    <div><h3>Password</h3><p>Use a unique password with at least 12 characters.</p></div>
+                    <a class="btn btn-light" th:href="@{/password/update}">Change password</a>
+                </div>
+
+                <div class="danger-zone" th:if="${mfaEnabled and !mfaMandatory}">
+                    <div><h3>Disable two-factor authentication</h3><p>This reduces account protection and requires your password plus a current code.</p></div>
+                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#disableMfaModal">Disable</button>
+                </div>
+            </section>
+
+            <section class="settings-panel" data-settings-panel="notifications">
+                <div class="settings-section-title">
+                    <div><h2>Notification preferences</h2><p>Choose how ABII should send important account and learning updates.</p></div>
+                </div>
+                <form th:action="@{/preferences/communication-channel}" method="post" class="preference-form">
+                    <div>
+                        <label for="communicationChannel">Preferred delivery channel</label>
+                        <p>Security-critical messages may still be sent by email.</p>
+                    </div>
+                    <div class="settings-inline-control">
+                        <select id="communicationChannel" class="form-select" name="communicationChannel">
+                            <option value="EMAIL" th:selected="${preferences.communicationChannel.name() == 'EMAIL'}">Email</option>
+                            <option value="SMS" th:selected="${preferences.communicationChannel.name() == 'SMS'}">SMS</option>
+                            <option value="WHATSAPP" th:selected="${preferences.communicationChannel.name() == 'WHATSAPP'}">WhatsApp</option>
+                        </select>
+                        <button class="btn btn-primary" type="submit">Save</button>
+                    </div>
+                </form>
+                <div class="settings-action-row">
+                    <div><h3>Notification centre</h3><p>Review alerts and mark messages as read.</p></div>
+                    <a class="btn btn-light" th:href="@{/notifications}">View notifications</a>
+                </div>
+            </section>
+
+            <section class="settings-panel" data-settings-panel="appearance">
+                <div class="settings-section-title">
+                    <div><h2>Appearance</h2><p>Personalise how ABII looks on this device.</p></div>
+                </div>
+                <form th:action="@{/preferences/theme}" method="post" class="preference-form">
+                    <div><label for="themeMode">Colour theme</label><p>Choose the interface that is most comfortable for you.</p></div>
+                    <div class="settings-inline-control">
+                        <select id="themeMode" class="form-select" name="themeMode">
+                            <option value="LIGHT" th:selected="${preferences.themeMode.name() == 'LIGHT'}">Light</option>
+                            <option value="DARK" th:selected="${preferences.themeMode.name() == 'DARK'}">Dark</option>
+                        </select>
+                        <button class="btn btn-primary" type="submit">Save</button>
+                    </div>
+                </form>
+            </section>
+        </section>
+    </div>
+
+    <div class="modal fade" id="recoveryModal" tabindex="-1" aria-hidden="true" th:if="${mfaEnabled}">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title fs-5">Generate new recovery codes</h2><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form th:action="@{/settings/mfa/recovery-codes}" method="post">
+                <div class="modal-body">
+                    <p>All existing recovery codes will stop working.</p>
+                    <label class="form-label" for="regenerateCode">Current authenticator or recovery code</label>
+                    <input class="form-control" id="regenerateCode" name="code" autocomplete="one-time-code" required maxlength="20">
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Generate codes</button></div>
+            </form>
+        </div></div>
+    </div>
+
+    <div class="modal fade" id="disableMfaModal" tabindex="-1" aria-hidden="true" th:if="${mfaEnabled and !mfaMandatory}">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title fs-5">Disable two-factor authentication?</h2><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form th:action="@{/settings/mfa/disable}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label" for="disablePassword">Current password</label><input class="form-control" id="disablePassword" type="password" name="currentPassword" autocomplete="current-password" required></div>
+                    <div><label class="form-label" for="disableCode">Authenticator or recovery code</label><input class="form-control" id="disableCode" name="code" autocomplete="one-time-code" required maxlength="20"></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep enabled</button><button type="submit" class="btn btn-danger">Disable 2FA</button></div>
+            </form>
+        </div></div>
+    </div>
+</main>
+</html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/base :: base('Application Received', ~{::main})}">
+<main>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <section class="container py-5 text-center" style="max-width: 680px">
+        <h1 class="h2">Application received</h1>
+        <p class="lead text-muted">We sent an acknowledgement email and will contact you after review.</p>
+        <a class="btn btn-primary" th:href="@{/}">Return home</a>
+    </section>
+</main>
+</html>

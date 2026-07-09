@@ -3,6 +3,7 @@ package com.thosem.abiijava.repository.notification;
 import com.thosem.abiijava.entity.auth.User;
 import com.thosem.abiijava.entity.notification.Notification;
 import com.thosem.abiijava.enums.NotificationDeliveryMode;
+import com.thosem.abiijava.enums.NotificationChannel;
 import com.thosem.abiijava.enums.NotificationStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
@@ -17,13 +18,19 @@ import java.util.Optional;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
-    List<Notification> findByRecipientOrderByCreatedAtDesc(User recipient);
+    List<Notification> findByRecipientAndChannelOrderByCreatedAtDesc(User recipient, NotificationChannel channel, Pageable pageable);
 
-    List<Notification> findByRecipientAndReadAtIsNullOrderByCreatedAtDesc(User recipient);
+    List<Notification> findByRecipientAndChannelAndReadAtIsNullOrderByCreatedAtDesc(
+            User recipient, NotificationChannel channel
+    );
 
-    long countByRecipientAndReadAtIsNull(User recipient);
+    long countByRecipientAndChannelAndReadAtIsNull(User recipient, NotificationChannel channel);
 
-    Optional<Notification> findByIdAndRecipient(Long id, User recipient);
+    long countByStatus(NotificationStatus status);
+
+    Optional<Notification> findByPublicIdAndRecipientAndChannel(
+            java.util.UUID publicId, User recipient, NotificationChannel channel
+    );
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""

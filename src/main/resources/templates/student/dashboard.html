@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/student :: student('Student Dashboard', ~{::section})}">
-<section>
+<section class="container-fluid">
     <h1 class="h3">Student Dashboard</h1>
+    <div id="courses" class="mt-4">
+        <h2 class="h5">My courses</h2>
+        <p class="text-muted">Your enrolled courses will appear here.</p>
+    </div>
+    <div id="exams" class="mt-4">
+        <h2 class="h5">Exams</h2>
+        <p class="text-muted">Upcoming exams will appear here.</p>
+    </div>
+    <div id="certificates" class="mt-4">
+        <h2 class="h5">Certificates</h2>
+        <p class="text-muted">Earned certificates will appear here.</p>
+    </div>
 </section>
 </html>

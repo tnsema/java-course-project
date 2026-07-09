@@ -2,6 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="admin(title, content)">
 <head th:replace="~{fragments/head :: head(${title})}"></head>
 <body class="app-body">
+<div th:replace="~{fragments/app-header :: appHeader}"></div>
 <div class="app-layout">
     <div th:replace="~{fragments/admin-sidebar :: adminSidebar}"></div>
     <main class="app-main"><div th:replace="${content}"></div></main>

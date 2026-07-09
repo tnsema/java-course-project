@@ -31,8 +31,17 @@ public class VerificationController {
 
     @PostMapping("/verify/email/send")
     public String sendEmailVerification(Authentication authentication, RedirectAttributes redirectAttributes) {
-        verificationCodeService.sendEmailVerificationCode(currentUser(authentication));
-        redirectAttributes.addFlashAttribute("success", "A 6 digit code was sent to your email.");
+        try {
+            boolean delivered = verificationCodeService.sendEmailVerificationCode(currentUser(authentication));
+            if (delivered) {
+                redirectAttributes.addFlashAttribute("success", "A 6 digit code was sent to your email.");
+            } else {
+                redirectAttributes.addFlashAttribute("error",
+                        "We could not reach the email provider. Check your connection and try again shortly.");
+            }
+        } catch (BadRequestException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/verify/email";
     }
 

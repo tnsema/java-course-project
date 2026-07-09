@@ -31,7 +31,7 @@ public class NotificationController {
     }
 
     @PostMapping("/notifications/{id}/read")
-    public String markAsRead(@PathVariable Long id, Authentication authentication) {
+    public String markAsRead(@PathVariable java.util.UUID id, Authentication authentication) {
         notificationService.markAsRead(id, currentUser(authentication));
         return "redirect:/notifications";
     }

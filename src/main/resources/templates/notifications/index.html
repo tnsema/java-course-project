@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/base :: base('Notifications', ~{::main})}">
-<main>
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="account-page">
+    <div th:replace="~{fragments/app-header :: appHeader}"></div>
     <section class="container py-5">
         <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
             <div>
@@ -22,7 +22,7 @@
                         <p class="mb-1 text-muted" th:text="${notification.message}">Notification message</p>
                         <span class="small text-muted" th:text="${#temporals.format(notification.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</span>
                     </div>
-                    <form th:if="${notification.readAt == null}" th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post">
+                    <form th:if="${notification.readAt == null}" th:action="@{/notifications/{id}/read(id=${notification.publicId})}" method="post">
                         <button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button>
                     </form>
                 </div>

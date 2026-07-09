@@ -74,7 +74,6 @@ public class UserPreference {
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
-        this.inAppEnabled = true;
     }
 
     public Long getId() {

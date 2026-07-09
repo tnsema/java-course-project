@@ -2,9 +2,10 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="student(title, content)">
 <head th:replace="~{fragments/head :: head(${title})}"></head>
 <body class="app-body">
-<div class="app-layout">
-    <div th:replace="~{fragments/student-sidebar :: studentSidebar}"></div>
-    <main class="app-main"><div th:replace="${content}"></div></main>
+<div th:replace="~{fragments/app-header :: appHeader}"></div>
+<div class="student-layout">
+    <div th:replace="~{fragments/student-tabs :: studentTabs}"></div>
+    <main class="student-main"><div th:replace="${content}"></div></main>
 </div>
 <div th:replace="~{fragments/scripts :: scripts}"></div>
 </body>

@@ -3,41 +3,57 @@
 <section class="auth-card">
     <h1 class="h3 mb-4">Create account</h1>
     <form th:action="@{/register}" th:object="${registerRequest}" method="post" novalidate>
+        <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}">
+            <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}">Unable to register.</p>
+        </div>
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label" for="firstName">First name</label>
-                <input id="firstName" class="form-control" type="text" th:field="*{firstName}" th:errorclass="is-invalid" required>
-                <div class="invalid-feedback" th:errors="*{firstName}"></div>
+                <input id="firstName" class="form-control" type="text" th:field="*{firstName}"
+                       th:errorclass="is-invalid" aria-describedby="firstNameError" autocomplete="given-name" required>
+                <div id="firstNameError" class="invalid-feedback d-block"
+                     th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="lastName">Last name</label>
-                <input id="lastName" class="form-control" type="text" th:field="*{lastName}" th:errorclass="is-invalid" required>
-                <div class="invalid-feedback" th:errors="*{lastName}"></div>
+                <input id="lastName" class="form-control" type="text" th:field="*{lastName}"
+                       th:errorclass="is-invalid" aria-describedby="lastNameError" autocomplete="family-name" required>
+                <div id="lastNameError" class="invalid-feedback d-block"
+                     th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
             </div>
             <div class="col-12">
                 <label class="form-label" for="email">Email</label>
-                <input id="email" class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid" required>
-                <div class="invalid-feedback" th:errors="*{email}"></div>
+                <input id="email" class="form-control" type="email" th:field="*{email}"
+                       th:errorclass="is-invalid" aria-describedby="emailError" autocomplete="email" required>
+                <div id="emailError" class="invalid-feedback d-block"
+                     th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="password">Password</label>
                 <div class="password-field">
-                    <input id="password" class="form-control" type="password" th:field="*{password}" th:errorclass="is-invalid" required>
+                    <input id="password" class="form-control" type="password" th:field="*{password}"
+                           th:errorclass="is-invalid" aria-describedby="passwordHelp passwordError"
+                           autocomplete="new-password" required>
                     <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password">
                         <i class="bi bi-eye"></i>
                     </button>
                 </div>
-                <div class="invalid-feedback" th:errors="*{password}"></div>
+                <div id="passwordHelp" class="form-text">Use 12–128 characters and avoid common passwords.</div>
+                <div id="passwordError" class="invalid-feedback d-block"
+                     th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="confirmPassword">Confirm password</label>
                 <div class="password-field">
-                    <input id="confirmPassword" class="form-control" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid" required>
+                    <input id="confirmPassword" class="form-control" type="password" th:field="*{confirmPassword}"
+                           th:errorclass="is-invalid" aria-describedby="confirmPasswordError"
+                           autocomplete="new-password" required>
                     <button class="password-toggle" type="button" data-password-toggle="confirmPassword" aria-label="Show confirm password">
                         <i class="bi bi-eye"></i>
                     </button>
                 </div>
-                <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                <div id="confirmPasswordError" class="invalid-feedback d-block"
+                     th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
             </div>
         </div>
         <button class="btn btn-primary w-100 mt-4" type="submit">Register</button>

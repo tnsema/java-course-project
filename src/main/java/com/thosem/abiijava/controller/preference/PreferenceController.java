@@ -73,6 +73,23 @@ public class PreferenceController {
 
     private String redirectBack(HttpServletRequest request) {
         String referer = request.getHeader("Referer");
-        return "redirect:" + (referer != null ? referer : "/");
+        if (referer == null) {
+            return "redirect:/";
+        }
+        try {
+            java.net.URI uri = java.net.URI.create(referer);
+            String host = request.getServerName();
+            if (uri.isAbsolute() && !host.equalsIgnoreCase(uri.getHost())) {
+                return "redirect:/";
+            }
+            String path = uri.getRawPath();
+            if (path == null || !path.startsWith("/") || path.startsWith("//")) {
+                return "redirect:/";
+            }
+            String query = uri.getRawQuery();
+            return "redirect:" + path + (query == null ? "" : "?" + query);
+        } catch (IllegalArgumentException ex) {
+            return "redirect:/";
+        }
     }
 }

@@ -18,12 +18,17 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "notifications")
+@Table(name = "notifications", indexes = {
+        @jakarta.persistence.Index(name = "idx_notifications_recipient_created", columnList = "recipient_id, created_at"),
+        @jakarta.persistence.Index(name = "idx_notifications_delivery", columnList = "status, delivery_mode, scheduled_at"),
+        @jakarta.persistence.Index(name = "idx_notifications_recipient_read", columnList = "recipient_id, read_at")
+})
 public class Notification {
 
     @Id
@@ -89,6 +94,9 @@ public class Notification {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Transient
+    private String deliveryMessage;
+
     protected Notification() {
     }
 
@@ -152,6 +160,14 @@ public class Notification {
 
     public String getMessage() {
         return message;
+    }
+
+    public String getDeliveryMessage() {
+        return deliveryMessage != null ? deliveryMessage : message;
+    }
+
+    public void setDeliveryMessage(String deliveryMessage) {
+        this.deliveryMessage = deliveryMessage;
     }
 
     public String getTargetAddress() {

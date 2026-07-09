@@ -1,3 +1,24 @@
-<aside th:fragment="rootSidebar" class="app-sidebar" xmlns:th="http://www.thymeleaf.org">
-    <a th:href="@{/root/dashboard}">Dashboard</a>
+<aside th:fragment="rootSidebar" class="app-sidebar root-sidebar" xmlns:th="http://www.thymeleaf.org">
+    <div class="root-sidebar-brand">
+        <span class="root-sidebar-mark">A</span>
+        <div>
+            <strong>ABII</strong>
+            <small>Root console</small>
+        </div>
+    </div>
+
+    <p class="root-sidebar-label">Platform</p>
+    <nav class="root-sidebar-nav">
+        <a th:classappend="${currentPath == '/root/dashboard'} ? 'active' : ''" th:href="@{/root/dashboard}"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+        <a th:classappend="${currentPath == '/root/students'} ? 'active' : ''" th:href="@{/root/students}"><i class="bi bi-mortarboard"></i><span>Students</span></a>
+        <a th:classappend="${currentPath == '/root/admins/create'} ? 'active' : ''" th:href="@{/root/admins/create}"><i class="bi bi-person-plus"></i><span>Create admin</span></a>
+        <a th:href="@{/admin/instructor-applications}"><i class="bi bi-person-workspace"></i><span>Instructor review</span></a>
+    </nav>
+
+    <p class="root-sidebar-label">Coming soon</p>
+    <nav class="root-sidebar-nav muted">
+        <a th:href="@{/root/dashboard}"><i class="bi bi-book"></i><span>Courses</span></a>
+        <a th:href="@{/root/dashboard}"><i class="bi bi-credit-card"></i><span>Payments</span></a>
+        <a th:href="@{/root/dashboard}"><i class="bi bi-award"></i><span>Certificates</span></a>
+    </nav>
 </aside>

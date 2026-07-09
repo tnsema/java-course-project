@@ -11,6 +11,7 @@ import com.thosem.abiijava.repository.auth.UserRepository;
 import com.thosem.abiijava.repository.preference.UserPreferenceRepository;
 import com.thosem.abiijava.repository.verification.VerificationCodeRepository;
 import com.thosem.abiijava.service.notification.NotificationService;
+import com.thosem.abiijava.security.SessionRevocationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,8 @@ import org.springframework.util.StringUtils;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import com.thosem.abiijava.service.security.SecurityAuditService;
+import com.thosem.abiijava.service.security.PasswordPolicyService;
 
 @Service
 public class VerificationCodeService {
@@ -34,12 +37,18 @@ public class VerificationCodeService {
     private final int codeTtlMinutes;
     private final int resendCooldownSeconds;
     private final int maxAttempts;
+    private final SessionRevocationService sessionRevocationService;
+    private final SecurityAuditService auditService;
+    private final PasswordPolicyService passwordPolicyService;
 
     public VerificationCodeService(
             VerificationCodeRepository verificationCodeRepository,
             UserRepository userRepository,
             UserPreferenceRepository userPreferenceRepository,
             NotificationService notificationService,
+            SessionRevocationService sessionRevocationService,
+            SecurityAuditService auditService,
+            PasswordPolicyService passwordPolicyService,
             PasswordEncoder passwordEncoder,
             @Value("${app.verification.code-ttl-minutes:15}") int codeTtlMinutes,
             @Value("${app.verification.resend-cooldown-seconds:60}") int resendCooldownSeconds,
@@ -49,6 +58,9 @@ public class VerificationCodeService {
         this.userRepository = userRepository;
         this.userPreferenceRepository = userPreferenceRepository;
         this.notificationService = notificationService;
+        this.sessionRevocationService = sessionRevocationService;
+        this.auditService = auditService;
+        this.passwordPolicyService = passwordPolicyService;
         this.passwordEncoder = passwordEncoder;
         this.codeTtlMinutes = codeTtlMinutes;
         this.resendCooldownSeconds = resendCooldownSeconds;
@@ -56,8 +68,8 @@ public class VerificationCodeService {
     }
 
     @Transactional
-    public void sendEmailVerificationCode(User user) {
-        issueCode(
+    public boolean sendEmailVerificationCode(User user) {
+        return issueCode(
                 user,
                 VerificationPurpose.EMAIL_VERIFICATION,
                 NotificationChannel.EMAIL,
@@ -71,6 +83,7 @@ public class VerificationCodeService {
         verifyCode(user, VerificationPurpose.EMAIL_VERIFICATION, code);
         user.markEmailVerified(LocalDateTime.now());
         userRepository.save(user);
+        auditService.success("EMAIL_VERIFIED", user.getPublicId(), null);
     }
 
     @Transactional
@@ -96,7 +109,9 @@ public class VerificationCodeService {
 
     @Transactional
     public void sendPasswordResetCode(String identifier) {
-        findByIdentifier(identifier).ifPresent(user -> issueCode(
+        findByIdentifier(identifier)
+                .filter(user -> user.getEmailVerifiedAt() != null)
+                .ifPresent(user -> issueCode(
                 user,
                 VerificationPurpose.PASSWORD_RESET,
                 resolvePreferredChannel(user),
@@ -110,6 +125,8 @@ public class VerificationCodeService {
         User user = findByIdentifier(identifier)
                 .orElseThrow(() -> new BadRequestException("The reset code is invalid or has expired."));
         updatePasswordAfterCode(user, VerificationPurpose.PASSWORD_RESET, code, newPassword, confirmPassword);
+        sessionRevocationService.expireAllSessions(user.getEmail());
+        auditService.success("PASSWORD_RESET_COMPLETED", user.getPublicId(), null);
     }
 
     @Transactional
@@ -129,6 +146,8 @@ public class VerificationCodeService {
             throw new BadRequestException("Current password is incorrect.");
         }
         updatePasswordAfterCode(user, VerificationPurpose.PASSWORD_UPDATE, code, newPassword, confirmPassword);
+        sessionRevocationService.expireAllSessions(user.getEmail());
+        auditService.success("PASSWORD_CHANGED", user.getPublicId(), null);
     }
 
     private void updatePasswordAfterCode(
@@ -138,9 +157,7 @@ public class VerificationCodeService {
             String newPassword,
             String confirmPassword
     ) {
-        if (!StringUtils.hasText(newPassword) || newPassword.length() < 8) {
-            throw new BadRequestException("Password must be at least 8 characters.");
-        }
+        passwordPolicyService.validate(newPassword, user.getEmail());
         if (!newPassword.equals(confirmPassword)) {
             throw new BadRequestException("Passwords do not match.");
         }
@@ -150,7 +167,7 @@ public class VerificationCodeService {
         userRepository.save(user);
     }
 
-    private void issueCode(
+    private boolean issueCode(
             User user,
             VerificationPurpose purpose,
             NotificationChannel channel,
@@ -176,14 +193,15 @@ public class VerificationCodeService {
                 now.plusMinutes(codeTtlMinutes)
         ));
 
-        notificationService.createNotification(
+        var notification = notificationService.sendSecurityCode(
                 user,
                 channel,
-                NotificationDeliveryMode.NOW,
                 title,
-                intro + "\n\n" + code + "\n\nThis code expires in " + codeTtlMinutes + " minutes.",
-                null
+                intro,
+                code,
+                codeTtlMinutes
         );
+        return notification.getStatus() == com.thosem.abiijava.enums.NotificationStatus.SENT;
     }
 
     private void verifyCode(User user, VerificationPurpose purpose, String code) {
@@ -220,13 +238,13 @@ public class VerificationCodeService {
     }
 
     private Optional<User> findByIdentifier(String identifier) {
-        if (!StringUtils.hasText(identifier)) {
+        if (!StringUtils.hasText(identifier) || identifier.length() > 254) {
             return Optional.empty();
         }
 
         String value = identifier.trim();
         if (value.contains("@")) {
-            return userRepository.findByEmail(value);
+            return userRepository.findByEmail(value.toLowerCase(java.util.Locale.ROOT));
         }
         return userRepository.findByPhone(value);
     }
@@ -243,7 +261,7 @@ public class VerificationCodeService {
         };
 
         if ((channel == NotificationChannel.SMS || channel == NotificationChannel.WHATSAPP)
-                && !StringUtils.hasText(user.getPhone())) {
+                && (!StringUtils.hasText(user.getPhone()) || user.getPhoneVerifiedAt() == null)) {
             return NotificationChannel.EMAIL;
         }
 

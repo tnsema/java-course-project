@@ -1,0 +1,54 @@
+<header th:fragment="appHeader" class="account-header"
+        th:classappend="${#authorization.expression('hasRole(''STUDENT'') and !hasRole(''INSTRUCTOR'') and !hasRole(''ADMIN'') and !hasRole(''ROOT'')')} ? ' account-header-student' : ''"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <a class="account-header-brand" th:href="@{${headerDashboardUrl}}">
+        <img th:src="@{/images/logo.png}" alt="ABII" class="account-header-logo">
+    </a>
+
+    <div class="account-header-actions">
+        <span class="account-header-context">ZAR</span>
+        <span class="account-header-context" aria-label="South Africa">🇿🇦</span>
+        <a class="account-header-icon" th:href="@{/notifications}" aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+        </a>
+        <a class="account-header-help" th:href="@{/password/update}">
+            <i class="bi bi-shield-lock"></i>
+            <span>Security</span>
+        </a>
+
+        <div class="dropdown">
+            <button class="account-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="account-avatar">
+                    <img th:if="${headerProfilePicture != null}" th:src="@{${headerProfilePicture}}" alt="" class="account-avatar-img">
+                    <i th:unless="${headerProfilePicture != null}" class="bi bi-person-fill"></i>
+                </span>
+                <span class="account-identity">
+                    <strong th:text="${headerDisplayName}">ABII user</strong>
+                    <small sec:authorize="hasRole('ROOT')">Root account</small>
+                    <small sec:authorize="hasRole('ADMIN') and !hasRole('ROOT')">Administrator</small>
+                    <small sec:authorize="hasRole('INSTRUCTOR') and !hasRole('ADMIN')">Instructor</small>
+                    <small sec:authorize="hasRole('STUDENT') and !hasRole('INSTRUCTOR')">Student</small>
+                </span>
+                <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end account-dropdown shadow">
+                <a class="dropdown-item" th:href="@{/profile}">
+                    <i class="bi bi-person"></i>
+                    <span>Profile</span>
+                </a>
+                <a class="dropdown-item" th:href="@{/settings}">
+                    <i class="bi bi-gear"></i>
+                    <span>Settings</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <form th:action="@{/logout}" method="post">
+                    <button class="dropdown-item" type="submit">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>

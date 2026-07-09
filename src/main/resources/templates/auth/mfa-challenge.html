@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/auth :: auth('Two-factor authentication', ~{::section})}">
+<section class="auth-card mfa-challenge-card">
+    <div class="auth-security-icon"><i class="bi bi-shield-lock"></i></div>
+    <p class="eyebrow">One more step</p>
+    <h1 class="h3 mb-2">Verify it’s you</h1>
+    <p class="text-muted mb-4">Enter the code from your authenticator app for <strong th:text="${email}">u***@example.com</strong>.</p>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <form th:action="@{/mfa/challenge}" method="post">
+        <label class="form-label" for="code">Authenticator or recovery code</label>
+        <input class="form-control mfa-code-input" id="code" name="code" autocomplete="one-time-code"
+               inputmode="text" maxlength="20" placeholder="000000" autofocus required>
+        <button class="btn btn-primary w-100 mt-3" type="submit">Continue securely</button>
+    </form>
+    <details class="mt-4">
+        <summary>Lost access to your authenticator?</summary>
+        <p class="small text-muted mt-2 mb-0">Enter one of the recovery codes you saved when enabling two-factor authentication.</p>
+    </details>
+</section>
+</html>

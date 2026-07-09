@@ -61,4 +61,36 @@ public class Profile {
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
+
+    public UUID getPublicId() {
+        return publicId;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getMiddleName() {
+        return middleName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public String getProfilePicture() {
+        return profilePicture;
+    }
+
+    public void updateProfilePicture(String profilePicture) {
+        this.profilePicture = profilePicture;
+    }
 }

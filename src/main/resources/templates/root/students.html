@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/root :: root('Students', ~{::section})}">
+<section class="root-list-page">
+    <div class="root-list-hero">
+        <div>
+            <p class="eyebrow">People</p>
+            <h1>Students</h1>
+            <p>View student accounts, verification state, and account health before course enrolment features are added.</p>
+        </div>
+        <a class="root-hero-action" th:href="@{/root/dashboard}">
+            Dashboard <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="root-list-stats">
+        <article>
+            <span>Total students</span>
+            <strong th:text="${totalStudents}">0</strong>
+            <small>Registered student accounts</small>
+        </article>
+        <article>
+            <span>Active</span>
+            <strong th:text="${activeStudents}">0</strong>
+            <small>Verified and usable</small>
+        </article>
+        <article>
+            <span>Pending</span>
+            <strong th:text="${pendingStudents}">0</strong>
+            <small>Awaiting email verification</small>
+        </article>
+        <article>
+            <span>Locked</span>
+            <strong th:text="${lockedStudents}">0</strong>
+            <small>Login protection active</small>
+        </article>
+    </div>
+
+    <section class="abii-table-card">
+        <div class="abii-table-toolbar">
+            <div>
+                <h2>Student directory</h2>
+                <p th:text="${totalStudents + ' student records'}">0 student records</p>
+            </div>
+            <div class="abii-table-actions">
+                <label class="abii-search">
+                    <i class="bi bi-search"></i>
+                    <input type="search" placeholder="Search students" data-table-search="studentsTable">
+                </label>
+                <button class="btn btn-light" type="button">
+                    <i class="bi bi-sliders"></i>
+                    Filter
+                </button>
+            </div>
+        </div>
+
+        <div class="abii-table-wrap">
+            <table class="abii-table" id="studentsTable">
+                <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Email verified</th>
+                    <th>Public ID</th>
+                    <th class="text-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="profile : ${studentProfiles}">
+                    <td>
+                        <div class="abii-table-person">
+                            <span class="abii-table-avatar">
+                                <img th:if="${profile.profilePicture != null}" th:src="@{${profile.profilePicture}}" alt="">
+                                <span th:unless="${profile.profilePicture != null}"
+                                      th:text="${#strings.substring(profile.firstName,0,1) + #strings.substring(profile.lastName,0,1)}">ST</span>
+                            </span>
+                            <div>
+                                <strong th:text="${profile.firstName + ' ' + profile.lastName}">Student Name</strong>
+                                <small th:text="${#strings.isEmpty(profile.middleName) ? 'Student account' : profile.middleName}">Student account</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="${profile.user.email}">student@example.com</td>
+                    <td th:text="${profile.user.phone == null ? 'Not provided' : profile.user.phone}">Not provided</td>
+                    <td>
+                        <span class="abii-status"
+                              th:classappend="${profile.user.accountStatus.name() == 'ACTIVE'} ? ' status-active' : (${profile.user.accountStatus.name() == 'PENDING_VERIFICATION'} ? ' status-pending' : (${profile.user.accountStatus.name() == 'LOCKED'} ? ' status-locked' : ' status-muted'))"
+                              th:text="${profile.user.accountStatus}">
+                            ACTIVE
+                        </span>
+                    </td>
+                    <td>
+                        <span th:if="${profile.user.emailVerifiedAt != null}"
+                              th:text="${#temporals.format(profile.user.emailVerifiedAt, 'yyyy-MM-dd')}">2026-01-01</span>
+                        <span th:unless="${profile.user.emailVerifiedAt != null}" class="text-muted">Not verified</span>
+                    </td>
+                    <td><code th:text="${profile.user.publicId}">uuid</code></td>
+                    <td class="text-end">
+                        <button class="abii-icon-button" type="button" aria-label="Student actions">
+                            <i class="bi bi-three-dots"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(studentProfiles)}">
+                    <td colspan="7">
+                        <div class="abii-empty-state">
+                            <i class="bi bi-mortarboard"></i>
+                            <strong>No students yet</strong>
+                            <span>Student registrations will appear here.</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+</html>

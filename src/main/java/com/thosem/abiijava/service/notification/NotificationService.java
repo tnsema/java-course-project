@@ -18,10 +18,15 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class NotificationService {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
     private final NotificationRepository notificationRepository;
     private final UserPreferenceRepository userPreferenceRepository;
     private final List<NotificationChannelSender> senders;
@@ -108,6 +113,33 @@ public class NotificationService {
     }
 
     @Transactional
+    public Notification sendSecurityCode(
+            User recipient,
+            NotificationChannel channel,
+            String title,
+            String introduction,
+            String code,
+            int ttlMinutes
+    ) {
+        String storedMessage = "A security code was issued to your verified contact address.";
+        Notification notification = new Notification(
+                recipient,
+                channel,
+                NotificationDeliveryMode.NOW,
+                title,
+                storedMessage,
+                resolveTargetAddress(recipient, channel),
+                NotificationStatus.PENDING,
+                NotificationPriority.HIGH,
+                null
+        );
+        notification.setDeliveryMessage(
+                introduction + "\n\n" + code + "\n\nThis code expires in " + ttlMinutes + " minutes."
+        );
+        return sendNow(notificationRepository.save(notification));
+    }
+
+    @Transactional
     public Notification sendNow(Notification notification) {
         if (notification.getChannel() == NotificationChannel.IN_APP) {
             notification.markSent(LocalDateTime.now());
@@ -121,15 +153,19 @@ public class NotificationService {
             findSender(notification.getChannel()).send(notification);
             notification.markSent(LocalDateTime.now());
         } catch (RuntimeException ex) {
-            notification.markFailed(resolveFailureReason(ex), LocalDateTime.now());
+            String reason = resolveFailureReason(ex);
+            notification.markFailed(reason, LocalDateTime.now());
+            log.warn("Notification delivery failed. channel={}, notificationId={}, reason={}",
+                    notification.getChannel(), notification.getPublicId(), reason);
         }
 
         return notificationRepository.save(notification);
     }
 
     @Transactional
-    public Notification markAsRead(Long notificationId, User user) {
-        Notification notification = notificationRepository.findByIdAndRecipient(notificationId, user)
+    public Notification markAsRead(UUID notificationId, User user) {
+        Notification notification = notificationRepository.findByPublicIdAndRecipientAndChannel(
+                        notificationId, user, NotificationChannel.IN_APP)
                 .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
         notification.markRead(LocalDateTime.now());
         return notificationRepository.save(notification);
@@ -137,7 +173,9 @@ public class NotificationService {
 
     @Transactional
     public void markAllAsRead(User user) {
-        List<Notification> notifications = notificationRepository.findByRecipientAndReadAtIsNullOrderByCreatedAtDesc(user);
+        List<Notification> notifications =
+                notificationRepository.findByRecipientAndChannelAndReadAtIsNullOrderByCreatedAtDesc(
+                        user, NotificationChannel.IN_APP);
         LocalDateTime now = LocalDateTime.now();
         notifications.forEach(notification -> notification.markRead(now));
         notificationRepository.saveAll(notifications);
@@ -145,17 +183,20 @@ public class NotificationService {
 
     @Transactional(readOnly = true)
     public List<Notification> findForUser(User user) {
-        return notificationRepository.findByRecipientOrderByCreatedAtDesc(user);
+        return notificationRepository.findByRecipientAndChannelOrderByCreatedAtDesc(
+                user, NotificationChannel.IN_APP, PageRequest.of(0, 100));
     }
 
     @Transactional(readOnly = true)
     public List<Notification> findUnreadForUser(User user) {
-        return notificationRepository.findByRecipientAndReadAtIsNullOrderByCreatedAtDesc(user);
+        return notificationRepository.findByRecipientAndChannelAndReadAtIsNullOrderByCreatedAtDesc(
+                user, NotificationChannel.IN_APP);
     }
 
     @Transactional(readOnly = true)
     public long countUnreadForUser(User user) {
-        return notificationRepository.countByRecipientAndReadAtIsNull(user);
+        return notificationRepository.countByRecipientAndChannelAndReadAtIsNull(
+                user, NotificationChannel.IN_APP);
     }
 
     private void validateCreateRequest(

@@ -1,6 +1,140 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/root :: root('Root Dashboard', ~{::section})}">
-<section>
-    <h1 class="h3">Root Dashboard</h1>
+<section class="root-dashboard">
+    <div class="root-hero">
+        <div class="root-hero-wave wave-one"></div>
+        <div class="root-hero-wave wave-two"></div>
+        <div class="root-hero-copy">
+            <p class="eyebrow">Root overview</p>
+            <h1>Welcome back, Root</h1>
+            <p>
+                ABII currently has <strong th:text="${totalUsers}">0</strong> users,
+                <strong th:text="${pendingInstructorApplications}">0</strong> instructor items needing attention,
+                and <strong th:text="${failedNotifications}">0</strong> failed notifications.
+            </p>
+        </div>
+        <a class="root-hero-action" th:href="@{/root/admins/create}">
+            Create admin <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="root-dashboard-grid">
+        <article class="root-card root-card-wide">
+            <div class="root-card-heading">
+                <div>
+                    <span>Total users</span>
+                    <strong th:text="${totalUsers}">0</strong>
+                    <p><i class="bi bi-arrow-up-right"></i> Live count across ROOT, ADMIN, INSTRUCTOR and STUDENT accounts</p>
+                </div>
+                <span class="root-card-icon"><i class="bi bi-people"></i></span>
+            </div>
+            <div class="root-area-chart" aria-hidden="true">
+                <svg viewBox="0 0 700 170" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="rootAreaFill" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stop-color="#ff5300" stop-opacity=".26"/>
+                            <stop offset="100%" stop-color="#ff5300" stop-opacity=".03"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M0 130 C70 122 100 118 150 105 C205 90 255 120 315 88 C375 58 440 95 500 68 C570 38 620 50 700 28 L700 170 L0 170 Z" fill="url(#rootAreaFill)"/>
+                    <path d="M0 130 C70 122 100 118 150 105 C205 90 255 120 315 88 C375 58 440 95 500 68 C570 38 620 50 700 28" fill="none" stroke="#ff5300" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </article>
+
+        <article class="root-card root-goal-card">
+            <div class="root-ring" th:style="|--value:${platformReadiness}|">
+                <span th:text="${platformReadiness + '%'}">0%</span>
+            </div>
+            <h2>Account mix</h2>
+            <p th:text="${students + ' students, ' + instructors + ' instructors, ' + admins + ' admins'}">0 students</p>
+        </article>
+
+        <article class="root-stat-card">
+            <div>
+                <span>Admins</span>
+                <strong th:text="${admins}">0</strong>
+                <p>Operational administrators</p>
+            </div>
+            <small><i class="bi bi-shield-check"></i> ROOT controlled</small>
+        </article>
+
+        <article class="root-stat-card">
+            <div>
+                <span>Instructor applications</span>
+                <strong th:text="${instructorApplications}">0</strong>
+                <p>Total submitted applications</p>
+            </div>
+            <small><i class="bi bi-arrow-up-right"></i><span th:text="${pendingInstructorApplications + ' pending'}">0 pending</span></small>
+        </article>
+
+        <article class="root-card root-funnel-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Platform readiness</h2>
+                    <p>Before courses, payments, exams and certificates</p>
+                </div>
+                <span>This phase</span>
+            </div>
+            <div class="root-progress-list">
+                <div>
+                    <span>Authentication</span><strong>Complete</strong>
+                    <div class="root-progress"><span style="width: 92%"></span></div>
+                </div>
+                <div>
+                    <span>Instructor onboarding</span><strong th:text="${pendingInstructorApplications == 0 ? 'Stable' : 'Needs review'}">Stable</strong>
+                    <div class="root-progress"><span th:style="${pendingInstructorApplications == 0 ? 'width: 86%' : 'width: 62%'}"></span></div>
+                </div>
+                <div>
+                    <span>Course engine</span><strong>Next</strong>
+                    <div class="root-progress muted"><span style="width: 12%"></span></div>
+                </div>
+            </div>
+        </article>
+
+        <article class="root-card root-role-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Roles</h2>
+                    <p>Current access distribution</p>
+                </div>
+            </div>
+            <div class="root-role-list">
+                <div><span class="role-dot root"></span><span>ROOT</span><strong th:text="${rootUsers}">0</strong></div>
+                <div><span class="role-dot admin"></span><span>ADMIN</span><strong th:text="${admins}">0</strong></div>
+                <div><span class="role-dot instructor"></span><span>INSTRUCTOR</span><strong th:text="${instructors}">0</strong></div>
+                <div><span class="role-dot student"></span><span>STUDENT</span><strong th:text="${students}">0</strong></div>
+            </div>
+        </article>
+
+        <article class="root-card root-actions-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Quick actions</h2>
+                    <p>Common ROOT tasks</p>
+                </div>
+            </div>
+            <div class="root-action-list">
+                <a th:href="@{/root/admins/create}"><i class="bi bi-person-plus"></i><span>Create an administrator</span><i class="bi bi-chevron-right"></i></a>
+                <a th:href="@{/admin/instructor-applications}"><i class="bi bi-person-workspace"></i><span>Review instructors</span><i class="bi bi-chevron-right"></i></a>
+                <a th:href="@{/settings?tab=security}"><i class="bi bi-shield-lock"></i><span>Security settings</span><i class="bi bi-chevron-right"></i></a>
+            </div>
+        </article>
+
+        <article class="root-card root-health-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>System health</h2>
+                    <p>Authentication and notification signals</p>
+                </div>
+            </div>
+            <div class="root-health-grid">
+                <div><span>Pending notifications</span><strong th:text="${pendingNotifications}">0</strong></div>
+                <div><span>Failed notifications</span><strong th:text="${failedNotifications}">0</strong></div>
+                <div><span>Root accounts</span><strong th:text="${rootUsers}">0</strong></div>
+                <div><span>Next module</span><strong>Courses</strong></div>
+            </div>
+        </article>
+    </div>
 </section>
 </html>

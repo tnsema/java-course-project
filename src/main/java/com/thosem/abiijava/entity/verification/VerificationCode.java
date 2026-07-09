@@ -21,7 +21,13 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "verification_codes")
+@Table(name = "verification_codes", indexes = {
+        @jakarta.persistence.Index(
+                name = "idx_verification_user_purpose_created",
+                columnList = "user_id, purpose, created_at"
+        ),
+        @jakarta.persistence.Index(name = "idx_verification_expires", columnList = "expires_at")
+})
 public class VerificationCode {
 
     @Id

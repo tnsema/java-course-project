@@ -1,0 +1,22 @@
+<div th:fragment="studentTabs" class="student-header" xmlns:th="http://www.thymeleaf.org">
+    <div class="container-fluid">
+        <nav class="student-tabs" aria-label="Student navigation">
+            <a class="active" th:href="@{/student/dashboard}">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+            <a th:href="@{/student/dashboard#courses}">
+                <i class="bi bi-book"></i>
+                <span>My courses</span>
+            </a>
+            <a th:href="@{/student/dashboard#exams}">
+                <i class="bi bi-clipboard-check"></i>
+                <span>Exams</span>
+            </a>
+            <a th:href="@{/student/dashboard#certificates}">
+                <i class="bi bi-award"></i>
+                <span>Certificates</span>
+            </a>
+        </nav>
+    </div>
+</div>

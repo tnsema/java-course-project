@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/base :: base('Set up two-factor authentication', ~{::main})}">
+<main class="account-page">
+    <div th:replace="~{fragments/app-header :: appHeader}"></div>
+    <section class="mfa-setup-page">
+        <a class="back-link" th:href="@{/settings(tab='security')}"><i class="bi bi-arrow-left"></i> Back to security settings</a>
+        <div class="mfa-setup-card">
+            <div class="mfa-step-heading"><span>1</span><div><h1>Connect an authenticator app</h1><p>Scan this QR code with your authenticator app.</p></div></div>
+            <div class="mfa-qr-wrap"><img th:src="${qrCode}" alt="Authenticator setup QR code" width="280" height="280"></div>
+            <details class="manual-secret">
+                <summary>Cannot scan the QR code?</summary>
+                <p>Enter this setup key manually. Treat it like a password.</p>
+                <code th:text="${secret}">SECRET</code>
+            </details>
+            <hr>
+            <div class="mfa-step-heading"><span>2</span><div><h2>Confirm setup</h2><p>Enter the current six-digit code shown in the app.</p></div></div>
+            <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+            <div class="alert alert-warning" th:if="${param.expired}">The setup QR expired. A new one has been generated.</div>
+            <form th:action="@{/settings/mfa/setup}" method="post" class="mfa-code-form">
+                <label for="code">6-digit authenticator code</label>
+                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+                       pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" autofocus required>
+                <button class="btn btn-primary" type="submit">Enable two-factor authentication</button>
+            </form>
+        </div>
+    </section>
+</main>
+</html>

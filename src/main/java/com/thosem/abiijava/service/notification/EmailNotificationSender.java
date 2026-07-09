@@ -2,6 +2,7 @@ package com.thosem.abiijava.service.notification;
 
 import com.thosem.abiijava.entity.notification.Notification;
 import com.thosem.abiijava.enums.NotificationChannel;
+import com.thosem.abiijava.exception.NotificationDeliveryException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,8 +34,8 @@ public class EmailNotificationSender implements NotificationChannelSender {
     }
 
     @Override
-    public NotificationChannel channel() {
-        return NotificationChannel.EMAIL;
+    public boolean supports(NotificationChannel channel) {
+        return channel == NotificationChannel.EMAIL;
     }
 
     @Override
@@ -45,7 +46,7 @@ public class EmailNotificationSender implements NotificationChannelSender {
 
         Context context = new Context(Locale.getDefault());
         context.setVariable("title", notification.getTitle());
-        context.setVariable("message", notification.getMessage());
+        context.setVariable("message", notification.getDeliveryMessage());
         context.setVariable("recipientAddress", notification.getTargetAddress());
         context.setVariable("appName", "ABII");
 
@@ -61,7 +62,7 @@ public class EmailNotificationSender implements NotificationChannelSender {
             helper.setFrom(fromAddress);
             helper.setTo(notification.getTargetAddress());
             helper.setSubject(notification.getTitle());
-            helper.setText(notification.getMessage(), html);
+            helper.setText(notification.getDeliveryMessage(), html);
             javaMailSender.send(mimeMessage);
         } catch (MessagingException | MailException ex) {
             throw new NotificationDeliveryException("Email delivery failed: " + ex.getMessage(), ex);

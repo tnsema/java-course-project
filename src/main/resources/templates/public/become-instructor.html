@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/base :: base('Become an Instructor', ~{::main})}">
+<main>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <section class="container py-5" style="max-width: 900px">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <h1 class="h2" th:text="${editing} ? 'Update your instructor application' : 'Become an ABII instructor'">
+            Become an ABII instructor
+        </h1>
+        <p class="text-muted" th:text="${editing} ? 'Provide the requested information and resubmit your application.'
+            : 'Submit your experience for review. An account is created only after approval.'"></p>
+        <form th:action="${formAction}" th:object="${applicationRequest}" method="post" novalidate>
+            <input th:if="${editing}" type="hidden" name="applicantToken" th:value="${applicantToken}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="firstName" class="form-label">First name</label>
+                    <input id="firstName" class="form-control" th:field="*{firstName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{firstName}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="middleName" class="form-label">Middle name</label>
+                    <input id="middleName" class="form-control" th:field="*{middleName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{middleName}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="lastName" class="form-label">Last name</label>
+                    <input id="lastName" class="form-control" th:field="*{lastName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{lastName}"></div>
+                </div>
+                <div class="col-md-7">
+                    <label for="email" class="form-label">Email</label>
+                    <input id="email" type="email" class="form-control" th:field="*{email}"
+                           th:readonly="${editing}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-5">
+                    <label for="phone" class="form-label">Phone (optional)</label>
+                    <input id="phone" type="tel" class="form-control" th:field="*{phone}"
+                           placeholder="+27712345678" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{phone}"></div>
+                </div>
+                <div class="col-12">
+                    <label for="expertise" class="form-label">Areas of expertise</label>
+                    <textarea id="expertise" rows="3" class="form-control" th:field="*{expertise}"
+                              th:errorclass="is-invalid"></textarea>
+                    <div class="invalid-feedback" th:errors="*{expertise}"></div>
+                </div>
+                <div class="col-12">
+                    <label for="bio" class="form-label">Professional biography</label>
+                    <textarea id="bio" rows="6" class="form-control" th:field="*{bio}"
+                              th:errorclass="is-invalid"></textarea>
+                    <div class="invalid-feedback" th:errors="*{bio}"></div>
+                </div>
+                <div class="col-12">
+                    <label for="motivation" class="form-label">Why do you want to teach with ABII?</label>
+                    <textarea id="motivation" rows="5" class="form-control" th:field="*{motivation}"
+                              th:errorclass="is-invalid"></textarea>
+                    <div class="invalid-feedback" th:errors="*{motivation}"></div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4"
+                    th:text="${editing} ? 'Resubmit application' : 'Submit application'">Submit application</button>
+        </form>
+    </section>
+</main>
+</html>
