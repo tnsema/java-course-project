@@ -1,0 +1,4 @@
+<div th:fragment="alerts" xmlns:th="http://www.thymeleaf.org">
+    <div class="alert alert-success" role="alert" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+</div>

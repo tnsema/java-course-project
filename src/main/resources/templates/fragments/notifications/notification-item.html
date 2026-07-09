@@ -1,0 +1,7 @@
+<div th:fragment="item(notification)" xmlns:th="http://www.thymeleaf.org" class="dropdown-item-text notification-item">
+    <div class="d-flex justify-content-between gap-3">
+        <strong class="small" th:text="${notification.title}">Notification</strong>
+        <span class="badge text-bg-primary" th:if="${notification.readAt == null}">New</span>
+    </div>
+    <p class="small text-muted mb-0" th:text="${notification.message}">Notification message</p>
+</div>

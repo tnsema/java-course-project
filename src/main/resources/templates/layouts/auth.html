@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="auth(title, content)">
+<head th:replace="~{fragments/head :: head(${title})}"></head>
+<body class="app-body auth-body">
+<main class="auth-shell">
+    <div class="auth-form-pane">
+        <div class="auth-form-container">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div th:replace="${content}"></div>
+        </div>
+    </div>
+    <div class="auth-image-pane" aria-hidden="true">
+        <img th:src="@{/images/auth-picture.png}" alt="">
+    </div>
+</main>
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+</body>
+</html>

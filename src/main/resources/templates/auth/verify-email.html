@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/auth :: auth('Verify email', ~{::section})}">
+<section class="auth-card">
+    <h1 class="h3 mb-3">Verify email</h1>
+    <p class="text-muted small mb-4">Enter the 6 digit code sent to your email.</p>
+    <form th:action="@{/verify/email}" method="post">
+        <div class="mb-3">
+            <label class="form-label" for="code">6 digit code</label>
+            <input id="code" class="form-control" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Verify email</button>
+    </form>
+    <form class="mt-3" th:action="@{/verify/email/send}" method="post">
+        <button class="btn btn-outline-primary w-100" type="submit">Send new code</button>
+    </form>
+</section>
+</html>

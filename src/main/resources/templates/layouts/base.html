@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="base(title, content)">
+<head th:replace="~{fragments/head :: head(${title})}"></head>
+<body class="app-body">
+<div th:replace="${content}"></div>
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<div th:fragment="dropdown(unreadCount, notifications)" xmlns:th="http://www.thymeleaf.org" class="dropdown">
+    <button class="btn btn-outline-secondary position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+        <i class="bi bi-bell"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              th:if="${unreadCount > 0}" th:text="${unreadCount}">0</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end notification-menu">
+        <div class="dropdown-header">Notifications</div>
+        <div th:if="${#lists.isEmpty(notifications)}" class="dropdown-item-text text-muted small">No notifications yet.</div>
+        <div th:each="notification : ${notifications}" th:replace="~{fragments/notifications/notification-item :: item(${notification})}"></div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item small" th:href="@{/notifications}">View all</a>
+    </div>
+</div>

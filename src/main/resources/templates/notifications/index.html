@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/base :: base('Notifications', ~{::main})}">
+<main>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <section class="container py-5">
+        <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+            <div>
+                <h1 class="h3 mb-1">Notifications</h1>
+                <p class="text-muted mb-0"><span th:text="${unreadCount}">0</span> unread</p>
+            </div>
+            <form th:action="@{/notifications/read-all}" method="post">
+                <button class="btn btn-outline-primary" type="submit">Mark all as read</button>
+            </form>
+        </div>
+
+        <div class="list-group">
+            <div class="list-group-item" th:if="${#lists.isEmpty(notifications)}">No notifications yet.</div>
+            <div class="list-group-item" th:each="notification : ${notifications}">
+                <div class="d-flex justify-content-between gap-3">
+                    <div>
+                        <h2 class="h6 mb-1" th:text="${notification.title}">Notification</h2>
+                        <p class="mb-1 text-muted" th:text="${notification.message}">Notification message</p>
+                        <span class="small text-muted" th:text="${#temporals.format(notification.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</span>
+                    </div>
+                    <form th:if="${notification.readAt == null}" th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

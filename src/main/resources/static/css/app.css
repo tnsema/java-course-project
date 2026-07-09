@@ -1,0 +1,225 @@
+:root {
+    color-scheme: light;
+    --abii-sidebar-width: 240px;
+    --abii-font-family: Poppins, ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    --primary: #ff5300;
+    --secondary: #25356d;
+    --abii-bg: #f7f8fa;
+    --abii-surface: #ffffff;
+    --abii-surface-muted: #f2f4f7;
+    --abii-text: #101828;
+    --abii-muted: #667085;
+    --abii-border: #dfe3e8;
+    --bs-primary: var(--primary);
+    --bs-primary-rgb: 255, 83, 0;
+    --bs-secondary: var(--secondary);
+    --bs-secondary-rgb: 37, 53, 109;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --abii-bg: #0f172a;
+    --abii-surface: #111827;
+    --abii-surface-muted: #1f2937;
+    --abii-text: #f8fafc;
+    --abii-muted: #cbd5e1;
+    --abii-border: #334155;
+}
+
+body.app-body {
+    min-height: 100vh;
+    background: var(--abii-bg);
+    color: var(--abii-text);
+    font-family: var(--abii-font-family);
+}
+
+a {
+    color: var(--primary);
+}
+
+a:hover {
+    color: #d94600;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--primary);
+    --bs-btn-border-color: var(--primary);
+    --bs-btn-hover-bg: #d94600;
+    --bs-btn-hover-border-color: #d94600;
+    --bs-btn-active-bg: #bf3f00;
+    --bs-btn-active-border-color: #bf3f00;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--primary);
+    --bs-btn-border-color: var(--primary);
+    --bs-btn-hover-bg: var(--primary);
+    --bs-btn-hover-border-color: var(--primary);
+}
+
+.bg-white,
+.dropdown-menu,
+.list-group-item,
+.form-control {
+    background-color: var(--abii-surface) !important;
+    color: var(--abii-text);
+}
+
+.border-bottom,
+.border-top,
+.list-group-item,
+.form-control {
+    border-color: var(--abii-border) !important;
+}
+
+.text-muted {
+    color: var(--abii-muted) !important;
+}
+
+.brand-logo {
+    display: block;
+    height: 48px;
+    object-fit: contain;
+    width: auto;
+}
+
+.footer-logo {
+    display: block;
+    height: 32px;
+    object-fit: contain;
+    width: auto;
+}
+
+.auth-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-shell {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(420px, 0.9fr) minmax(0, 1.1fr);
+    min-height: 0;
+}
+
+.auth-form-pane {
+    align-items: center;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    padding: 3rem clamp(1.5rem, 5vw, 5rem);
+}
+
+.auth-form-container {
+    background: transparent;
+    margin: auto;
+    max-width: 520px;
+    width: 100%;
+}
+
+.auth-image-pane {
+    min-height: 640px;
+    overflow: hidden;
+}
+
+.auth-image-pane img {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    width: 100%;
+}
+
+.auth-card {
+    background: transparent;
+    border: 0;
+    padding: 0;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field .form-control {
+    padding-right: 2.75rem;
+}
+
+.password-toggle {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--abii-muted);
+    display: inline-flex;
+    height: 2.375rem;
+    justify-content: center;
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.375rem;
+}
+
+.password-toggle:hover,
+.password-toggle:focus {
+    color: var(--abii-text);
+}
+
+.notification-menu {
+    max-height: 24rem;
+    min-width: 20rem;
+    overflow-y: auto;
+}
+
+.notification-item {
+    white-space: normal;
+}
+
+.app-layout {
+    display: grid;
+    grid-template-columns: var(--abii-sidebar-width) 1fr;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    background: var(--secondary);
+    color: #fff;
+    padding: 1.5rem;
+}
+
+.app-sidebar a {
+    color: #fff;
+    display: block;
+    text-decoration: none;
+}
+
+.app-main {
+    padding: 2rem;
+}
+
+@media (max-width: 768px) {
+    .brand-logo {
+        height: 40px;
+        max-width: 190px;
+    }
+
+    .auth-shell {
+        display: block;
+    }
+
+    .auth-form-pane {
+        min-height: 100vh;
+        padding: 2rem 1rem;
+    }
+
+    .auth-image-pane {
+        display: none;
+    }
+
+    .app-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .app-sidebar {
+        min-height: auto;
+    }
+}

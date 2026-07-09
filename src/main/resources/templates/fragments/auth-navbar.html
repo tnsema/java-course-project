@@ -1,0 +1,8 @@
+<nav th:fragment="authNavbar" xmlns:th="http://www.thymeleaf.org" class="navbar bg-white border-bottom">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}" aria-label="ABII home">
+            <img class="brand-logo" th:src="@{/images/logo.png}" alt="ABII">
+        </a>
+        <div th:replace="~{fragments/preferences/language-switcher :: languageSwitcher}"></div>
+    </div>
+</nav>
