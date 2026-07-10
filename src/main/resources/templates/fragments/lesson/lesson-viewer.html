@@ -1,0 +1,7 @@
+<div th:fragment="viewer(lesson)" xmlns:th="http://www.thymeleaf.org">
+    <video th:if="${lesson.lessonType.name() == 'VIDEO_UPLOAD'}" th:src="@{${lesson.mediaPath}}" controls style="width:100%;border-radius:1rem"></video>
+    <iframe th:if="${lesson.lessonType.name() == 'YOUTUBE_EMBED'}" th:src="${#strings.replace(lesson.externalUrl,'watch?v=','embed/')}" style="width:100%;min-height:420px;border:0;border-radius:1rem" allowfullscreen></iframe>
+    <iframe th:if="${lesson.lessonType.name() == 'PDF_DOCUMENT'}" th:src="@{${lesson.mediaPath}}" style="width:100%;min-height:620px;border:0;border-radius:1rem"></iframe>
+    <img th:if="${lesson.lessonType.name() == 'IMAGE'}" th:src="@{${lesson.mediaPath}}" alt="" style="max-width:100%;border-radius:1rem">
+    <div th:if="${lesson.lessonType.name() == 'RICH_TEXT'}" class="root-card" th:utext="${lesson.contentText}"></div>
+</div>

@@ -1,0 +1,10 @@
+<article th:fragment="card(course)" class="root-card" xmlns:th="http://www.thymeleaf.org">
+    <img th:if="${course.courseImagePath != null}" th:src="@{${course.courseImagePath}}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:1rem;margin-bottom:1rem">
+    <p class="eyebrow" th:text="${course.level}">BEGINNER</p>
+    <h2 class="h5" th:text="${course.title}">Course title</h2>
+    <p class="text-muted" th:text="${course.shortDescription}">Short description</p>
+    <div class="d-flex align-items-center justify-content-between gap-3">
+        <strong th:text="${course.currencyCode + ' ' + course.price}">ZAR 0</strong>
+        <a class="btn btn-primary btn-sm" th:href="@{/courses/{slug}(slug=${course.slug})}">View</a>
+    </div>
+</article>

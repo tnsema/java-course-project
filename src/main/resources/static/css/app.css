@@ -181,6 +181,11 @@ a:hover {
 }
 
 .app-sidebar {
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    height: calc(100vh - 72px);
+    overflow-y: auto;
     background: var(--secondary);
     color: #fff;
     padding: 1.5rem;
@@ -188,11 +193,17 @@ a:hover {
 
 .app-sidebar a {
     color: #fff;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
     padding: .75rem 1rem;
     margin-bottom: .35rem;
     border-radius: .55rem;
     text-decoration: none;
+}
+
+.app-sidebar a i {
+    color: var(--primary);
 }
 
 .app-sidebar a:hover {
@@ -206,7 +217,7 @@ a:hover {
 
 .root-sidebar {
     padding: 0;
-    background: #172331;
+    background: var(--secondary);
     color: #fff;
     border-right: 1px solid rgba(255, 255, 255, .08);
 }
@@ -941,19 +952,36 @@ a:hover {
     box-shadow: 0 2px 10px rgba(15, 23, 42, .06);
 }
 
-.account-header-student .account-header-context,
 .account-header-student .account-header-icon,
-.account-header-student .account-header-help,
 .account-header-student .account-menu {
     color: var(--abii-text);
 }
 
-.account-header-student .account-header-icon:hover,
-.account-header-student .account-header-help:hover {
+.account-header-student .account-header-icon:hover {
     color: var(--primary);
 }
 
 .account-header-student .account-identity small {
+    color: var(--abii-muted);
+}
+
+.root-app-body .account-header {
+    color: var(--abii-text);
+    background: var(--abii-surface);
+    border-bottom: 1px solid var(--abii-border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .06);
+}
+
+.root-app-body .account-header-icon,
+.root-app-body .account-menu {
+    color: var(--abii-text);
+}
+
+.root-app-body .account-header-icon:hover {
+    color: var(--primary);
+}
+
+.root-app-body .account-identity small {
     color: var(--abii-muted);
 }
 
@@ -964,13 +992,7 @@ a:hover {
     gap: 1.7rem;
 }
 
-.account-header-context {
-    color: #fff;
-    font-weight: 600;
-}
-
-.account-header-icon,
-.account-header-help {
+.account-header-icon {
     color: #fff;
     display: flex;
     align-items: center;
@@ -983,8 +1005,7 @@ a:hover {
     font-size: 1.2rem;
 }
 
-.account-header-icon:hover,
-.account-header-help:hover {
+.account-header-icon:hover {
     color: #fff;
     opacity: .82;
 }
@@ -1867,6 +1888,146 @@ a:hover {
     font-size: 1.2rem;
 }
 
+.lesson-builder {
+    display: grid;
+    gap: 1rem;
+}
+
+.lesson-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .6rem;
+}
+
+.lesson-steps span {
+    min-height: 44px;
+    padding: .7rem .85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    color: var(--secondary);
+    background: var(--abii-surface);
+    border: 1px solid var(--abii-border);
+    border-radius: .7rem;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.lesson-builder-section {
+    padding: 1.1rem;
+    background: var(--abii-surface);
+    border: 1px solid var(--abii-border);
+    border-radius: .9rem;
+}
+
+.lesson-builder-heading {
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: .8rem;
+}
+
+.lesson-step-number {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    color: #fff;
+    background: var(--primary);
+    border-radius: 50%;
+    font-weight: 800;
+}
+
+.lesson-builder-heading h2 {
+    margin: 0 0 .2rem;
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+.lesson-builder-heading p {
+    margin: 0;
+    color: var(--abii-muted);
+    font-size: .88rem;
+}
+
+.lesson-type-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: .65rem;
+}
+
+.lesson-type-option {
+    position: relative;
+    min-height: 92px;
+    padding: .85rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .55rem;
+    color: var(--abii-text);
+    background: var(--abii-surface-muted);
+    border: 1px solid var(--abii-border);
+    border-radius: .75rem;
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 750;
+    text-transform: capitalize;
+}
+
+.lesson-type-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.lesson-type-option:has(input:checked) {
+    color: var(--secondary);
+    background: color-mix(in srgb, var(--primary) 8%, var(--abii-surface));
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.lesson-type-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    background: var(--abii-surface);
+    border-radius: .65rem;
+    font-size: 1.1rem;
+}
+
+.lesson-step-actions {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.lesson-type-fields {
+    margin-top: 1rem;
+}
+
+.lesson-dynamic-panel {
+    padding: 1rem;
+    background: var(--abii-surface-muted);
+    border: 1px solid var(--abii-border);
+    border-radius: .8rem;
+}
+
+.lesson-rich-editor {
+    background: var(--abii-surface);
+}
+
+.lesson-rich-editor .ql-editor {
+    min-height: 260px;
+    color: var(--abii-text);
+    font-family: var(--abii-font-family);
+    font-size: .95rem;
+}
+
 @media (min-width: 576px) {
     .settings-content { padding: 1.75rem 1.5rem 4rem; }
     .settings-page-heading { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -1988,6 +2149,9 @@ a:hover {
     }
 
     .app-sidebar {
+        top: 64px;
+        height: auto;
+        max-height: calc(100vh - 64px);
         min-height: auto;
         padding: .65rem 1rem;
         display: flex;
@@ -2045,8 +2209,6 @@ a:hover {
         gap: .85rem;
     }
 
-    .account-header-context,
-    .account-header-help span,
     .account-identity,
     .account-menu > .bi-chevron-down {
         display: none;

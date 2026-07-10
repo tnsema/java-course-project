@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/instructor :: instructor('Modules', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="d-flex justify-content-start mb-3"><a class="btn btn-primary" th:href="@{/instructor/courses/{id}/modules/create(id=${course.publicId})}"><i class="bi bi-plus-circle"></i> Add module</a></div>
+    <div class="root-list-hero"><div><p class="eyebrow">Modules</p><h1 th:text="${course.title}">Course</h1><p>View, edit and organize modules for this course.</p></div><a class="btn btn-light" th:href="@{/instructor/courses/{id}(id=${course.publicId})}">View course</a></div>
+    <section class="abii-table-card"><div class="abii-table-wrap"><table class="abii-table"><thead><tr><th>Module</th><th>Preview</th><th>Sort</th><th></th></tr></thead><tbody>
+        <tr th:each="moduleItem : ${modules}">
+            <td><strong th:text="${moduleItem.title}">Module</strong><p class="text-muted mb-0" th:text="${moduleItem.description}">Description</p></td>
+            <td th:text="${moduleItem.freePreview ? 'Free' : 'Protected'}">Protected</td>
+            <td th:text="${moduleItem.sortOrder}">0</td>
+            <td class="text-end"><div class="d-flex justify-content-end gap-2"><a class="btn btn-sm btn-light" th:href="@{/instructor/modules/{id}(id=${moduleItem.publicId})}">View</a><a class="btn btn-sm btn-outline-secondary" th:href="@{/instructor/modules/{id}/edit(id=${moduleItem.publicId})}">Edit</a><a class="btn btn-sm btn-primary" th:href="@{/instructor/modules/{id}/lessons(id=${moduleItem.publicId})}">Lessons</a></div></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(modules)}"><td colspan="4" class="text-muted">No modules yet.</td></tr>
+    </tbody></table></div></section>
+</section>
+</html>

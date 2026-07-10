@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/instructor :: instructor('Lessons', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="d-flex justify-content-start mb-3"><a class="btn btn-primary" th:href="@{/instructor/modules/{id}/lessons/create(id=${module.publicId})}"><i class="bi bi-plus-circle"></i> Add lesson</a></div>
+    <div class="root-list-hero"><div><p class="eyebrow">Lessons</p><h1 th:text="${module.title}">Module</h1><p>View, edit and order lessons in this module.</p></div><a class="btn btn-light" th:href="@{/instructor/modules/{id}(id=${module.publicId})}">View module</a></div>
+    <section class="abii-table-card"><div class="abii-table-wrap"><table class="abii-table"><thead><tr><th>Lesson</th><th>Type</th><th>Status</th><th>Sort</th><th></th></tr></thead><tbody>
+        <tr th:each="lesson : ${lessons}">
+            <td><strong th:text="${lesson.title}">Lesson</strong><p class="text-muted mb-0" th:text="${lesson.description}">Description</p></td>
+            <td th:text="${lesson.lessonType}">RICH_TEXT</td>
+            <td><span class="abii-status status-active" th:text="${lesson.status}">PUBLISHED</span></td>
+            <td th:text="${lesson.sortOrder}">0</td>
+            <td class="text-end"><div class="d-flex justify-content-end gap-2"><a class="btn btn-sm btn-light" th:href="@{/instructor/lessons/{id}(id=${lesson.publicId})}">View</a><a class="btn btn-sm btn-outline-secondary" th:href="@{/instructor/lessons/{id}/edit(id=${lesson.publicId})}">Edit</a></div></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(lessons)}"><td colspan="5" class="text-muted">No lessons yet.</td></tr>
+    </tbody></table></div></section>
+</section>
+</html>

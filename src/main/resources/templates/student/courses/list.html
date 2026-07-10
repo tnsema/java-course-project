@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/student :: student('Courses', ~{::section})}">
+<section class="root-list-page">
+    <div class="root-list-hero"><div><p class="eyebrow">Learn</p><h1>Courses</h1><p>Browse ABII courses available to students.</p></div></div>
+    <div class="root-dashboard-grid">
+        <div th:each="courseItem : ${courses}">
+            <div th:replace="~{fragments/course/course-card :: card(course=${courseItem})}"></div>
+        </div>
+    </div>
+</section>
+</html>

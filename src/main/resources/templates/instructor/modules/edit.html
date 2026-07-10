@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/instructor :: instructor('Edit Module', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="root-list-hero">
+        <div><p class="eyebrow">Edit module</p><h1 th:text="${module.title}">Module</h1><p>Update this module's details.</p></div>
+        <a class="btn btn-light" th:href="@{/instructor/modules/{id}(id=${module.publicId})}">View module</a>
+    </div>
+    <div th:replace="~{fragments/module/module-form :: form(@{/instructor/modules/{id}/update(id=${module.publicId})}, 'Save changes')}"></div>
+</section>
+</html>

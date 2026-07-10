@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/base :: base('Courses', ~{::main})}">
+<main>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <section class="container py-5">
+        <h1 class="mb-2">ABII Courses</h1>
+        <p class="text-muted mb-4">Browse approved business incubation courses.</p>
+        <div class="root-dashboard-grid">
+            <div th:each="courseItem : ${courses}">
+                <div th:replace="~{fragments/course/course-card :: card(course=${courseItem})}"></div>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

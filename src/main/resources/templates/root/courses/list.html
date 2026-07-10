@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/root :: root('Course Review', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="root-list-hero"><div><p class="eyebrow">Root</p><h1>Course review</h1><p>Review submitted, corrected, published and rejected courses. Drafts are hidden.</p></div></div>
+    <section class="abii-table-card"><div class="abii-table-wrap"><table class="abii-table"><thead><tr><th>Course</th><th>Owner</th><th>Status</th><th>Price</th><th></th></tr></thead><tbody>
+        <tr th:each="course : ${courses}"><td th:text="${course.title}">Course</td><td th:text="${course.owner.email}">owner</td><td><span class="abii-status status-pending" th:text="${course.status}">Status</span></td><td th:text="${course.currencyCode + ' ' + course.price}">ZAR 0</td><td class="text-end"><a class="btn btn-sm btn-light" th:href="@{/root/courses/{id}/review(id=${course.publicId})}">Open</a></td></tr>
+        <tr th:if="${#lists.isEmpty(courses)}"><td colspan="5" class="text-muted">No courses to review.</td></tr>
+    </tbody></table></div></section>
+</section>
+</html>

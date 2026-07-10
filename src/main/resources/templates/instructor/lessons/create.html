@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/instructor :: instructor('Create Lesson', ~{::section})}">
+<section class="root-list-page">
+    <div class="root-list-hero"><div><p class="eyebrow">New lesson</p><h1 th:text="${module.title}">Module</h1><p>Choose a format, then add the matching lesson content.</p></div><a class="btn btn-light" th:href="@{/instructor/modules/{id}/lessons(id=${module.publicId})}">Back to lessons</a></div>
+    <div th:replace="~{fragments/lesson/lesson-form :: form(@{/instructor/modules/{id}/lessons(id=${module.publicId})})}"></div>
+</section>
+</html>

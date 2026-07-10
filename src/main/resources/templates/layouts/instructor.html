@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="instructor(title, content)">
 <head th:replace="~{fragments/head :: head(${title})}"></head>
-<body class="app-body">
+<body class="app-body root-app-body">
 <div th:replace="~{fragments/app-header :: appHeader}"></div>
-<div class="app-layout">
+<div class="app-layout root-app-layout">
     <div th:replace="~{fragments/instructor-sidebar :: instructorSidebar}"></div>
     <main class="app-main"><div th:replace="${content}"></div></main>
 </div>

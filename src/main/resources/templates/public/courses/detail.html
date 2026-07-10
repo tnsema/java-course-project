@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/base :: base(${course.title}, ~{::main})}">
+<main>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <section class="container py-5">
+        <div class="root-list-hero mb-4">
+            <div><p class="eyebrow" th:text="${course.level}">BEGINNER</p><h1 th:text="${course.title}">Course</h1><p th:text="${course.shortDescription}">Description</p></div>
+            <a class="root-hero-action" th:href="@{/login}">Enroll <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-8"><div class="root-card"><h2>About this course</h2><p th:text="${course.description}"></p></div></div>
+            <div class="col-lg-4"><div class="root-card"><h2>Modules</h2><ul><li th:each="module : ${modules}" th:text="${module.title}">Module</li></ul></div></div>
+        </div>
+    </section>
+</main>
+</html>

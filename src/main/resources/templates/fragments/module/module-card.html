@@ -1,0 +1,6 @@
+<article th:fragment="card(module)" class="root-card" xmlns:th="http://www.thymeleaf.org">
+    <p class="eyebrow" th:text="${module.freePreview ? 'Free preview' : 'Protected'}">Module</p>
+    <h2 class="h5" th:text="${module.title}">Module title</h2>
+    <p class="text-muted" th:text="${module.description}">Description</p>
+    <a class="btn btn-light btn-sm" th:href="@{/instructor/modules/{id}/lessons(id=${module.publicId})}">Lessons</a>
+</article>

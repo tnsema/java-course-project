@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/root :: root('Instructor Applications', ~{::section})}">
+<section>
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <h1 class="h3 mb-4">Instructor applications</h1>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Applicant</th><th>Email</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="application : ${applications}">
+                <td th:text="${application.firstName + ' ' + application.lastName}">Name</td>
+                <td th:text="${application.email}">email</td>
+                <td><span class="badge text-bg-secondary" th:text="${application.status}">PENDING</span></td>
+                <td th:text="${#temporals.format(application.createdAt, 'yyyy-MM-dd HH:mm')}">date</td>
+                <td><a class="btn btn-sm btn-outline-primary"
+                       th:href="@{/root/instructor-applications/{id}(id=${application.publicId})}">Review</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(applications)}"><td colspan="5" class="text-muted">No applications.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>

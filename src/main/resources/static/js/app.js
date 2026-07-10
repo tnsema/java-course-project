@@ -206,3 +206,116 @@ document.querySelectorAll('[data-table-search]').forEach((input) => {
         });
     });
 });
+
+const initRichTextEditors = (root = document) => {
+    if (!window.Quill) return;
+    root.querySelectorAll('[data-rich-text-editor]').forEach((editor) => {
+        if (editor.dataset.initialized === 'true') return;
+
+        const input = editor.parentElement?.querySelector('[data-rich-text-input]');
+        if (!input) return;
+
+        const quill = new Quill(editor, {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    [{ header: [2, 3, false] }],
+                    ['bold', 'italic', 'underline'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['blockquote', 'link'],
+                    ['clean']
+                ]
+            }
+        });
+
+        if (input.value) {
+            quill.root.innerHTML = input.value;
+        }
+
+        const sync = () => {
+            input.value = quill.root.innerHTML;
+        };
+
+        quill.on('text-change', sync);
+        editor.closest('form')?.addEventListener('submit', sync);
+        sync();
+        editor.dataset.initialized = 'true';
+    });
+};
+
+initRichTextEditors();
+document.body.addEventListener('htmx:afterSwap', (event) => {
+    initRichTextEditors(event.target);
+});
+
+document.querySelectorAll('[data-lesson-builder]').forEach((builder) => {
+    const typeStep = builder.querySelector('[data-lesson-step="type"]');
+    const contentStep = builder.querySelector('[data-lesson-step="content"]');
+    const fields = builder.querySelector('#lessonTypeFields');
+    const backButton = builder.querySelector('[data-lesson-back]');
+    const nextButton = builder.querySelector('[data-lesson-next]');
+    const choices = [...builder.querySelectorAll('[data-lesson-type-choice]')];
+
+    if (!typeStep || !contentStep || !fields || !nextButton || !choices.length) return;
+
+    const selectedChoice = () => choices.find((choice) => choice.checked);
+
+    const syncNextButton = () => {
+        nextButton.disabled = !selectedChoice();
+    };
+
+    const showTypeStep = () => {
+        typeStep.hidden = false;
+        contentStep.hidden = true;
+        fields.innerHTML = '';
+    };
+
+    const showContentStep = () => {
+        typeStep.hidden = true;
+        contentStep.hidden = false;
+    };
+
+    const loadSelectedType = async () => {
+        const choice = selectedChoice();
+        if (!choice) return;
+
+        nextButton.disabled = true;
+        fields.innerHTML = '';
+        try {
+            const response = await fetch(`/instructor/lessons/type-fields?lessonType=${encodeURIComponent(choice.value)}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!response.ok) throw new Error('Could not load lesson fields.');
+            fields.innerHTML = await response.text();
+            showContentStep();
+            initRichTextEditors(fields);
+        } catch (error) {
+            fields.innerHTML = `<div class="alert alert-danger mb-0">${error.message}</div>`;
+            showContentStep();
+        } finally {
+            syncNextButton();
+        }
+    };
+
+    choices.forEach((choice) => choice.addEventListener('change', syncNextButton));
+    nextButton.addEventListener('click', loadSelectedType);
+    backButton?.addEventListener('click', showTypeStep);
+    syncNextButton();
+});
+
+document.querySelectorAll('[data-lesson-edit-form]').forEach((form) => {
+    const typeSelect = form.querySelector('[data-lesson-type-select]');
+    const fields = form.querySelector('#lessonTypeFields');
+    if (!typeSelect || !fields) return;
+
+    typeSelect.addEventListener('change', async () => {
+        fields.innerHTML = '';
+        const response = await fetch(`/instructor/lessons/type-fields?lessonType=${encodeURIComponent(typeSelect.value)}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        fields.innerHTML = response.ok
+            ? await response.text()
+            : '<div class="alert alert-danger mb-0">Could not load lesson fields.</div>';
+        initRichTextEditors(fields);
+    });
+});

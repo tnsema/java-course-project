@@ -1,0 +1,28 @@
+<div th:fragment="fields" th:object="${lessonRequest}" xmlns:th="http://www.thymeleaf.org">
+    <div th:if="${lessonType.name() == 'RICH_TEXT'}" class="lesson-dynamic-panel">
+        <label class="form-label">Rich text content</label>
+        <div class="lesson-rich-editor" data-rich-text-editor></div>
+        <textarea class="visually-hidden" th:field="*{contentText}" data-rich-text-input></textarea>
+    </div>
+
+    <div th:if="${lessonType.name() == 'VIDEO_UPLOAD'}" class="lesson-dynamic-panel">
+        <label class="form-label">Video file</label>
+        <input class="form-control" type="file" th:field="*{mediaFile}" accept="video/mp4,video/webm" th:required="${mediaRequired}">
+        <p class="form-text">MP4 or WebM.</p>
+    </div>
+
+    <div th:if="${lessonType.name() == 'YOUTUBE_EMBED'}" class="lesson-dynamic-panel">
+        <label class="form-label">YouTube URL</label>
+        <input class="form-control" type="url" th:field="*{externalUrl}" placeholder="https://youtube.com/watch?v=..." required>
+    </div>
+
+    <div th:if="${lessonType.name() == 'PDF_DOCUMENT'}" class="lesson-dynamic-panel">
+        <label class="form-label">PDF document</label>
+        <input class="form-control" type="file" th:field="*{mediaFile}" accept="application/pdf" th:required="${mediaRequired}">
+    </div>
+
+    <div th:if="${lessonType.name() == 'IMAGE'}" class="lesson-dynamic-panel">
+        <label class="form-label">Image file</label>
+        <input class="form-control" type="file" th:field="*{mediaFile}" accept="image/png,image/jpeg,image/webp" th:required="${mediaRequired}">
+    </div>
+</div>

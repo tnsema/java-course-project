@@ -42,6 +42,8 @@ public class SecurityConfig {
                                 "/register",
                                 "/become-instructor",
                                 "/become-instructor/**",
+                                "/courses",
+                                "/courses/**",
                                 "/account-setup",
                                 "/login",
                                 "/forgot-password",

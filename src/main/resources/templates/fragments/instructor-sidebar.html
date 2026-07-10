@@ -1,3 +1,7 @@
-<aside th:fragment="instructorSidebar" class="app-sidebar" xmlns:th="http://www.thymeleaf.org">
-    <a th:href="@{/instructor/dashboard}">Dashboard</a>
+<aside th:fragment="instructorSidebar" class="app-sidebar root-sidebar" xmlns:th="http://www.thymeleaf.org">
+    <p class="root-sidebar-label">Instructor</p>
+    <nav class="root-sidebar-nav">
+        <a th:classappend="${currentPath == '/instructor/dashboard'} ? 'active' : ''" th:href="@{/instructor/dashboard}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+        <a th:classappend="${#strings.startsWith(currentPath, '/instructor/courses')} ? 'active' : ''" th:href="@{/instructor/courses}"><i class="bi bi-book"></i><span>My courses</span></a>
+    </nav>
 </aside>

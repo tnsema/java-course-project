@@ -19,6 +19,10 @@ public class DataInitializer implements CommandLineRunner {
 
     private static final String ROOT_EMAIL = "root@abii.com";
     private static final String ROOT_PASSWORD = "PasswordPassword321!";
+    private static final String ADMIN_EMAIL = "admin@abii.com";
+    private static final String ADMIN_PASSWORD = "PasswordPassword321!";
+    private static final String INSTRUCTOR_EMAIL = "instructor@abii.com";
+    private static final String INSTRUCTOR_PASSWORD = "PasswordPassword321!";
 
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
@@ -47,7 +51,9 @@ public class DataInitializer implements CommandLineRunner {
         seedRole("ADMIN", "Application administrator");
         seedRole("INSTRUCTOR", "Instructor user");
         seedRole("STUDENT", "Student user");
-        seedRootUser();
+        seedUser(ROOT_EMAIL, ROOT_PASSWORD, "ROOT", "ABII", null, "Root");
+        seedUser(ADMIN_EMAIL, ADMIN_PASSWORD, "ADMIN", "ABII", null, "Admin");
+        seedUser(INSTRUCTOR_EMAIL, INSTRUCTOR_PASSWORD, "INSTRUCTOR", "ABII", null, "Instructor");
     }
 
     private void seedRole(String name, String description) {
@@ -56,22 +62,34 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    private void seedRootUser() {
-        Role rootRole = roleRepository.findByName("ROOT")
-                .orElseThrow(() -> new IllegalStateException("ROOT role was not seeded."));
-        User root = userRepository.findByEmail(ROOT_EMAIL)
-                .orElseGet(() -> new User(ROOT_EMAIL, null, passwordEncoder.encode(ROOT_PASSWORD)));
+    private void seedUser(
+            String email,
+            String password,
+            String roleName,
+            String firstName,
+            String middleName,
+            String lastName
+    ) {
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new IllegalStateException(roleName + " role was not seeded."));
+        String encodedPassword = passwordEncoder.encode(password);
+        User user = userRepository.findByEmail(email)
+                .orElseGet(() -> new User(email, null, encodedPassword));
 
-        root.updatePasswordHash(passwordEncoder.encode(ROOT_PASSWORD));
-        root.markEmailVerified(LocalDateTime.now());
-        if (root.getRoles().stream().noneMatch(role -> "ROOT".equals(role.getName()))) {
-            root.addRole(rootRole);
+        if (user.isPasswordChangeRequired()) {
+            user.completeRequiredPasswordChange(encodedPassword);
+        } else {
+            user.updatePasswordHash(encodedPassword);
         }
-        User savedRoot = userRepository.save(root);
+        user.markEmailVerified(LocalDateTime.now());
+        if (user.getRoles().stream().noneMatch(existingRole -> roleName.equals(existingRole.getName()))) {
+            user.addRole(role);
+        }
+        User savedUser = userRepository.save(user);
 
-        if (!profileRepository.existsByUser(savedRoot)) {
-            profileRepository.save(new Profile(savedRoot, "ABII", null, "Root"));
+        if (!profileRepository.existsByUser(savedUser)) {
+            profileRepository.save(new Profile(savedUser, firstName, middleName, lastName));
         }
-        userPreferenceService.createDefaultPreferences(savedRoot);
+        userPreferenceService.createDefaultPreferences(savedUser);
     }
 }

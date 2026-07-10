@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/instructor :: instructor('Edit Course', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="root-list-hero"><div><p class="eyebrow" th:text="${course.status}">DRAFT</p><h1 th:text="${course.title}">Course</h1><p>Edit course details, then add modules and lessons.</p></div><a class="btn btn-light" th:href="@{/instructor/courses/{id}(id=${course.publicId})}">View course</a></div>
+    <div th:replace="~{fragments/course/course-form :: form(@{/instructor/courses/{id}/update(id=${course.publicId})}, ${courseRequest}, 'Save changes')}"></div>
+    <div class="d-flex gap-2"><a class="btn btn-light" th:href="@{/instructor/courses/{id}/modules(id=${course.publicId})}">Manage modules</a><form th:action="@{/instructor/courses/{id}/submit-review(id=${course.publicId})}" method="post"><button class="btn btn-primary">Submit for review</button></form></div>
+</section>
+</html>

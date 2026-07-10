@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/root :: root('Review Course', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="root-list-hero">
+        <div><p class="eyebrow" th:text="${course.status}">PENDING</p><h1 th:text="${course.title}">Course</h1><p th:text="${course.shortDescription}">Description</p></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="abii-table-card p-4 mb-4">
+                <p class="eyebrow">Student preview</p>
+                <h2>About this course</h2>
+                <p th:text="${course.description}">Description</p>
+                <div class="row g-3">
+                    <div class="col-md-4"><strong th:text="${course.level}">BEGINNER</strong><p class="text-muted mb-0">Level</p></div>
+                    <div class="col-md-4"><strong th:text="${course.currencyCode + ' ' + course.price}">ZAR 0</strong><p class="text-muted mb-0">Price</p></div>
+                    <div class="col-md-4"><strong th:text="${#lists.size(lessons)}">0</strong><p class="text-muted mb-0">Lessons</p></div>
+                </div>
+            </section>
+            <section class="abii-table-card p-4">
+                <h2>Modules and lessons</h2>
+                <div th:each="module : ${modules}" class="mb-4">
+                    <h3 class="h5" th:text="${module.title}">Module</h3>
+                    <p class="text-muted" th:text="${module.description}">Description</p>
+                    <ul class="mb-0">
+                        <li th:each="lesson : ${lessons}" th:if="${lesson.module.publicId == module.publicId}" th:text="${lesson.title + ' - ' + lesson.lessonType}">Lesson</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="root-card">
+                <h2>Decision</h2>
+                <form th:action="@{/root/courses/{id}/approve(id=${course.publicId})}" method="post">
+                    <button class="btn btn-primary w-100 mb-3" th:disabled="${course.status.name() != 'PENDING_REVIEW'}">Approve & publish</button>
+                </form>
+                <form th:action="@{/root/courses/{id}/request-changes(id=${course.publicId})}" method="post">
+                    <textarea class="form-control mb-3" name="reviewNotes" rows="4" placeholder="Correction notes"></textarea>
+                    <button class="btn btn-outline-primary w-100 mb-3" th:disabled="${course.status.name() != 'PENDING_REVIEW'}">Request corrections</button>
+                </form>
+                <form th:action="@{/root/courses/{id}/reject(id=${course.publicId})}" method="post">
+                    <textarea class="form-control mb-3" name="reviewNotes" rows="4" placeholder="Required rejection notes"></textarea>
+                    <button class="btn btn-outline-danger w-100" th:disabled="${course.status.name() != 'PENDING_REVIEW'}">Reject permanently</button>
+                </form>
+            </section>
+            <section class="root-card mt-4">
+                <h2>Review history</h2>
+                <div th:each="item : ${reviews}" class="border-bottom pb-3 mb-3">
+                    <p class="eyebrow" th:text="${item.decision}">DECISION</p>
+                    <p th:text="${item.comments}">Comments</p>
+                    <small class="text-muted" th:text="${item.reviewer.email + ' - ' + #temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}">Reviewer</small>
+                </div>
+                <p class="text-muted" th:if="${#lists.isEmpty(reviews)}">No review history yet.</p>
+            </section>
+        </div>
+    </div>
+</section>
+</html>

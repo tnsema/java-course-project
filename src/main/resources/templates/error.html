@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/base :: base('Error', ~{::main})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layouts/base :: base('Error', ~{::main})}">
 <main>
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <div sec:authorize="isAuthenticated()" th:replace="~{fragments/app-header :: appHeader}"></div>
+    <div sec:authorize="!isAuthenticated()" th:replace="~{fragments/navbar :: navbar}"></div>
     <section class="container py-5">
         <h1 class="h3" th:text="${status} ?: 'Error'">Error</h1>
         <p class="text-muted" th:text="${error} ?: 'Something went wrong.'">Something went wrong.</p>

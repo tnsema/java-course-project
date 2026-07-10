@@ -1,0 +1,28 @@
+<form th:fragment="form(action)" th:action="${action}" th:object="${lessonRequest}" method="post" enctype="multipart/form-data" class="lesson-builder" data-lesson-edit-form xmlns:th="http://www.thymeleaf.org">
+    <section class="lesson-builder-section">
+        <div class="lesson-builder-heading">
+            <span class="lesson-step-number">1</span>
+            <div><h2>Lesson details</h2><p>Edit the lesson information and selected content type.</p></div>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-8"><label class="form-label">Lesson title</label><input class="form-control" th:field="*{title}" required></div>
+            <div class="col-lg-4"><label class="form-label">Duration minutes</label><input class="form-control" type="number" min="0" th:field="*{estimatedDurationMinutes}"></div>
+            <div class="col-md-8"><label class="form-label">Description</label><textarea class="form-control" th:field="*{description}" rows="3"></textarea></div>
+            <div class="col-md-4"><label class="form-label">Lesson type</label><select class="form-select" th:field="*{lessonType}" data-lesson-type-select><option th:each="type : ${lessonTypes}" th:value="${type}" th:text="${#strings.replace(type.name(), '_', ' ')}"></option></select></div>
+        </div>
+    </section>
+    <section class="lesson-builder-section">
+        <div class="lesson-builder-heading">
+            <span class="lesson-step-number">2</span>
+            <div><h2>Content</h2><p>Only fields for the selected lesson type are shown.</p></div>
+        </div>
+        <div id="lessonTypeFields" class="lesson-type-fields" th:with="lessonType=${lessonRequest.lessonType}">
+            <div th:replace="~{fragments/lesson/lesson-type-fields :: fields}"></div>
+        </div>
+        <p class="form-text" th:if="${lesson.mediaPath != null}">A media file already exists. Upload a new file only if you want to replace it.</p>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label">Sort order</label><input class="form-control" type="number" th:field="*{sortOrder}"></div>
+            <div class="col-md-8 text-md-end"><button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle"></i> Save lesson</button></div>
+        </div>
+    </section>
+</form>
