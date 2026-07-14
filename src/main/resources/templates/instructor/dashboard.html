@@ -1,6 +1,106 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/instructor :: instructor('Instructor Dashboard', ~{::section})}">
-<section>
-    <h1 class="h3">Instructor Dashboard</h1>
+<section class="root-dashboard">
+    <div class="root-hero">
+        <div class="root-hero-wave wave-one"></div>
+        <div class="root-hero-wave wave-two"></div>
+        <div class="root-hero-copy">
+            <p class="eyebrow">Instructor overview</p>
+            <h1>Your teaching workspace</h1>
+            <p>
+                You own <strong th:text="${courseCount}">0</strong> courses,
+                with <strong th:text="${lessonCount}">0</strong> lessons
+                and <strong th:text="${totalEnrollments}">0</strong> student enrollments.
+            </p>
+        </div>
+        <a class="root-hero-action" th:href="@{/instructor/courses/create}">
+            Create course <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="root-dashboard-grid">
+        <article class="root-card root-card-wide">
+            <div class="root-card-heading">
+                <div>
+                    <span>Total courses</span>
+                    <strong th:text="${courseCount}">0</strong>
+                    <p><i class="bi bi-layers"></i> Draft, review and published courses you own</p>
+                </div>
+                <span class="root-card-icon"><i class="bi bi-easel"></i></span>
+            </div>
+        </article>
+
+        <article class="root-card root-goal-card">
+            <div class="root-ring" th:style="|--value:${publishedCourseRate ?: 0}|">
+                <span th:text="${(publishedCourseRate ?: 0) + '%'}">0%</span>
+            </div>
+            <h2>Published courses</h2>
+            <p th:text="${publishedCourses + ' published of ' + courseCount + ' total'}">0 published</p>
+        </article>
+
+        <article class="root-stat-card">
+            <div>
+                <span>Students</span>
+                <strong th:text="${totalEnrollments}">0</strong>
+                <p>Enrollments across your courses</p>
+            </div>
+            <small><i class="bi bi-people"></i><span th:text="${activeEnrollments + ' active'}">0 active</span></small>
+        </article>
+
+        <article class="root-stat-card">
+            <div>
+                <span>Lessons</span>
+                <strong th:text="${lessonCount}">0</strong>
+                <p th:text="${moduleCount + ' modules'}">0 modules</p>
+            </div>
+            <small><i class="bi bi-play-circle"></i> Content</small>
+        </article>
+
+        <article class="root-card root-actions-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Recent courses</h2>
+                    <p>Manage your latest work</p>
+                </div>
+            </div>
+            <div class="root-action-list" th:if="${!#lists.isEmpty(recentCourses)}">
+                <a th:each="course : ${recentCourses}" th:href="@{/instructor/courses/{id}(id=${course.publicId})}">
+                    <i class="bi bi-journal-text"></i>
+                    <span th:text="${course.title}">Course</span>
+                    <small th:text="${course.status}">DRAFT</small>
+                </a>
+            </div>
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(recentCourses)}">Create your first course to start building lessons.</p>
+        </article>
+
+        <article class="root-card root-health-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Course health</h2>
+                    <p>Review and content signals</p>
+                </div>
+            </div>
+            <div class="root-health-grid">
+                <div><span>Published</span><strong th:text="${publishedCourses}">0</strong></div>
+                <div><span>Pending review</span><strong th:text="${pendingReviewCourses}">0</strong></div>
+                <div><span>Exams</span><strong th:text="${examCount}">0</strong></div>
+                <div><span>Modules</span><strong th:text="${moduleCount}">0</strong></div>
+            </div>
+        </article>
+
+        <article class="root-card root-actions-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Quick actions</h2>
+                    <p>Instructor shortcuts</p>
+                </div>
+            </div>
+            <div class="root-action-list">
+                <a th:href="@{/instructor/courses}"><i class="bi bi-folder"></i><span>Manage courses</span><i class="bi bi-chevron-right"></i></a>
+                <a th:href="@{/instructor/courses/create}"><i class="bi bi-plus-circle"></i><span>Create course</span><i class="bi bi-chevron-right"></i></a>
+                <a th:href="@{/settings?tab=security}"><i class="bi bi-shield-lock"></i><span>Security settings</span><i class="bi bi-chevron-right"></i></a>
+            </div>
+        </article>
+    </div>
 </section>
 </html>

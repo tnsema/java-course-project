@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import com.thosem.abiijava.entity.auth.User;
 import com.thosem.abiijava.entity.auth.Profile;
@@ -13,7 +14,9 @@ import com.thosem.abiijava.entity.course.Course;
 import com.thosem.abiijava.entity.course.CourseModule;
 import com.thosem.abiijava.entity.course.Lesson;
 import com.thosem.abiijava.entity.preference.UserPreference;
+import com.thosem.abiijava.entity.security.MfaCredential;
 import com.thosem.abiijava.enums.course.CourseLevel;
+import com.thosem.abiijava.enums.course.CourseStatus;
 import com.thosem.abiijava.enums.course.LessonType;
 import com.thosem.abiijava.repository.auth.UserRepository;
 import com.thosem.abiijava.repository.auth.RoleRepository;
@@ -22,20 +25,27 @@ import com.thosem.abiijava.repository.course.CourseModuleRepository;
 import com.thosem.abiijava.repository.course.CourseRepository;
 import com.thosem.abiijava.repository.course.LessonRepository;
 import com.thosem.abiijava.repository.preference.UserPreferenceRepository;
+import com.thosem.abiijava.repository.security.MfaCredentialRepository;
+import com.thosem.abiijava.security.MfaAuthenticationState;
 import com.thosem.abiijava.service.course.CourseReviewService;
+import com.thosem.abiijava.service.learning.EnrollmentService;
 import jakarta.persistence.EntityManager;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -50,8 +60,10 @@ class SecurityAccessTests {
     @Autowired private CourseRepository courseRepository;
     @Autowired private CourseModuleRepository moduleRepository;
     @Autowired private LessonRepository lessonRepository;
+    @Autowired private MfaCredentialRepository mfaCredentials;
     @Autowired private EntityManager entityManager;
     @Autowired private CourseReviewService courseReviewService;
+    @Autowired private EnrollmentService enrollmentService;
 
     @Test
     void anonymousUserCannotOpenProtectedPages() throws Exception {
@@ -95,6 +107,63 @@ class SecurityAccessTests {
     void rootCanOpenAdminAndRootPages() throws Exception {
         mockMvc.perform(get("/admin/dashboard")).andExpect(status().isOk());
         mockMvc.perform(get("/root/dashboard")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "course-list-admin@example.com", authorities = {"ROLE_ADMIN", "ACCOUNT_ACTIVE"})
+    void adminCanOpenCourseReviewListWithSubmittedCourses() throws Exception {
+        User instructor = users.findByEmail("instructor@abii.com").orElseThrow();
+        Course course = courseRepository.save(new Course(
+                instructor,
+                "Admin review list test",
+                "admin-review-list-test",
+                "Short description",
+                "Description",
+                BigDecimal.ZERO,
+                "ZAR",
+                CourseLevel.BEGINNER,
+                null
+        ));
+        course.submitForReview();
+        courseRepository.saveAndFlush(course);
+        entityManager.clear();
+
+        mockMvc.perform(get("/admin/courses"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Admin review list test")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("instructor@abii.com")));
+    }
+
+    @Test
+    @WithMockUser(username = "admin@abii.com", authorities = {"ROLE_ADMIN", "ACCOUNT_ACTIVE"})
+    void adminCanCreateCourseFromAdminArea() throws Exception {
+        enableMfa(users.findByEmail("admin@abii.com").orElseThrow());
+
+        mockMvc.perform(get("/admin/courses/create")
+                        .sessionAttr(MfaAuthenticationState.VERIFIED, true))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Create course")));
+
+        mockMvc.perform(post("/admin/courses").with(csrf())
+                        .sessionAttr(MfaAuthenticationState.VERIFIED, true)
+                        .param("title", "Admin Created Course")
+                        .param("shortDescription", "Created by admin")
+                        .param("description", "Admin course description")
+                        .param("level", "BEGINNER")
+                        .param("price", "0.00")
+                        .param("currencyCode", "ZAR")
+                        .param("outcomes", "Understand the topic")
+                        .param("requirements", "An account")
+                        .param("prerequisites", "None"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern("/admin/courses/*"));
+
+        Long adminId = users.findByEmail("admin@abii.com").orElseThrow().getId();
+        Course created = courseRepository.findAll().stream()
+                .filter(course -> "Admin Created Course".equals(course.getTitle()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(adminId, created.getOwner().getId());
     }
 
     @Test
@@ -144,7 +213,156 @@ class SecurityAccessTests {
     @Test
     @WithMockUser(authorities = {"ROLE_STUDENT", "ACCOUNT_ACTIVE"})
     void studentCanOpenCourseCatalog() throws Exception {
-        mockMvc.perform(get("/student/courses")).andExpect(status().isOk());
+        mockMvc.perform(get("/student/courses"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("There are no courses")));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "student-dashboard@example.com", authorities = {"ROLE_STUDENT", "ACCOUNT_ACTIVE"})
+    void studentDashboardShowsPersonalLearningData() throws Exception {
+        User student = new User("student-dashboard@example.com", null, "$2a$10$test");
+        student.markEmailVerified(LocalDateTime.now());
+        student.addRole(roles.findByName("STUDENT").orElseThrow());
+        users.save(student);
+
+        User instructor = users.findByEmail("instructor@abii.com").orElseThrow();
+        Course course = courseRepository.save(new Course(
+                instructor,
+                "Student dashboard course",
+                "student-dashboard-course",
+                "Short description",
+                "Description",
+                BigDecimal.ZERO,
+                "ZAR",
+                CourseLevel.BEGINNER,
+                null
+        ));
+        course.approve(instructor);
+        courseRepository.saveAndFlush(course);
+        enrollmentService.enroll(student, course);
+
+        mockMvc.perform(get("/student/dashboard"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Student overview")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("My courses")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("1 paid of 1 enrolled")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("100%")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("null%"))));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "dashboard-instructor@example.com", authorities = {"ROLE_INSTRUCTOR", "ACCOUNT_ACTIVE"})
+    void instructorDashboardShowsOwnedCourseData() throws Exception {
+        User instructor = new User("dashboard-instructor@example.com", null, "$2a$10$test");
+        instructor.markEmailVerified(LocalDateTime.now());
+        instructor.addRole(roles.findByName("INSTRUCTOR").orElseThrow());
+        users.save(instructor);
+
+        Course course = courseRepository.save(new Course(
+                instructor,
+                "Instructor dashboard course",
+                "instructor-dashboard-course",
+                "Short description",
+                "Description",
+                BigDecimal.ZERO,
+                "ZAR",
+                CourseLevel.BEGINNER,
+                null
+        ));
+        course.approve(instructor);
+        courseRepository.saveAndFlush(course);
+
+        mockMvc.perform(get("/instructor/dashboard"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Instructor overview")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Total courses")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("1 published of 1 total")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("100%")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("null%"))));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "paid-student@example.com", authorities = {"ROLE_STUDENT", "ACCOUNT_ACTIVE"})
+    void paidCourseEnrollmentShowsPaymentAndLocksPaidLessonsUntilActive() throws Exception {
+        User student = new User("paid-student@example.com", null, "$2a$10$test");
+        student.markEmailVerified(LocalDateTime.now());
+        student.addRole(roles.findByName("STUDENT").orElseThrow());
+        users.save(student);
+
+        User instructor = users.findByEmail("instructor@abii.com").orElseThrow();
+        Course course = courseRepository.save(new Course(
+                instructor,
+                "Paid student flow",
+                "paid-student-flow",
+                "Short description",
+                "Description",
+                new BigDecimal("250.00"),
+                "ZAR",
+                CourseLevel.BEGINNER,
+                null
+        ));
+        CourseModule freeModule = moduleRepository.save(new CourseModule(course, "Preview module", "Module description", "Overview", true, 1));
+        CourseModule paidModule = moduleRepository.save(new CourseModule(course, "Paid module", "Module description", "Overview", false, 2));
+        Lesson freeLesson = lessonRepository.save(new Lesson(freeModule, "Free lesson", "Lesson description", LessonType.RICH_TEXT, 5, "<p>Free</p>", null, null, 1));
+        Lesson paidLesson = lessonRepository.save(new Lesson(paidModule, "Paid lesson", "Lesson description", LessonType.RICH_TEXT, 8, "<p>Paid</p>", null, null, 1));
+        course.approve(instructor);
+        courseRepository.saveAndFlush(course);
+        entityManager.clear();
+
+        mockMvc.perform(post("/student/courses/{slug}/enroll", course.getSlug()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/student/courses/" + course.getSlug() + "/payment"));
+
+        mockMvc.perform(get("/student/courses/{slug}/learn", course.getSlug()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Continue payment")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Paid lesson")));
+
+        mockMvc.perform(get("/student/courses/{slug}/learn/{lessonId}", course.getSlug(), freeLesson.getPublicId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Free lesson")));
+
+        mockMvc.perform(get("/student/courses/{slug}/learn/{lessonId}", course.getSlug(), paidLesson.getPublicId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/student/courses/" + course.getSlug() + "/payment"));
+
+        mockMvc.perform(post("/student/courses/{slug}/payment", course.getSlug()).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Not implemented")));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "instructor@abii.com", authorities = {"ROLE_INSTRUCTOR", "ACCOUNT_ACTIVE"})
+    void courseOwnerCanSeeEnrolledStudents() throws Exception {
+        User student = new User("roster-student@example.com", null, "$2a$10$test");
+        student.markEmailVerified(LocalDateTime.now());
+        student.addRole(roles.findByName("STUDENT").orElseThrow());
+        users.save(student);
+
+        User instructor = users.findByEmail("instructor@abii.com").orElseThrow();
+        Course course = courseRepository.save(new Course(
+                instructor,
+                "Roster course",
+                "roster-course",
+                "Short description",
+                "Description",
+                BigDecimal.ZERO,
+                "ZAR",
+                CourseLevel.BEGINNER,
+                null
+        ));
+        course.approve(instructor);
+        courseRepository.saveAndFlush(course);
+        enrollmentService.enroll(student, course);
+
+        mockMvc.perform(get("/instructor/courses/{id}/students", course.getPublicId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("roster-student@example.com")));
     }
 
     @Test
@@ -264,6 +482,96 @@ class SecurityAccessTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Video file")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("data-rich-text-editor"))));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "instructor@abii.com",
+            authorities = {"ROLE_INSTRUCTOR", "ACCOUNT_ACTIVE"})
+    void instructorCanCreateEveryLessonType() throws Exception {
+        User instructor = users.findByEmail("instructor@abii.com").orElseThrow();
+        Course course = courseRepository.save(new Course(
+                instructor,
+                "Every lesson type test",
+                "every-lesson-type-test",
+                "Short description",
+                "Description",
+                BigDecimal.ZERO,
+                "ZAR",
+                CourseLevel.BEGINNER,
+                null
+        ));
+        CourseModule module = moduleRepository.save(new CourseModule(
+                course,
+                "Every type module",
+                "Module description",
+                "Final overview",
+                false,
+                1
+        ));
+
+        mockMvc.perform(multipart("/instructor/modules/{modulePublicId}/lessons", module.getPublicId())
+                        .param("title", "Rich text lesson")
+                        .param("description", "Lesson description")
+                        .param("lessonType", "RICH_TEXT")
+                        .param("estimatedDurationMinutes", "5")
+                        .param("contentText", "<p>Rich lesson body</p>")
+                        .param("sortOrder", "1")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(multipart("/instructor/modules/{modulePublicId}/lessons", module.getPublicId())
+                        .param("title", "YouTube lesson")
+                        .param("description", "Lesson description")
+                        .param("lessonType", "YOUTUBE_EMBED")
+                        .param("estimatedDurationMinutes", "6")
+                        .param("externalUrl", "https://youtube.com/watch?v=abc123")
+                        .param("sortOrder", "2")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(multipart("/instructor/modules/{modulePublicId}/lessons", module.getPublicId())
+                        .file(new MockMultipartFile("mediaFile", "lesson.mp4", "video/mp4", "video".getBytes()))
+                        .param("title", "Video lesson")
+                        .param("description", "Lesson description")
+                        .param("lessonType", "VIDEO_UPLOAD")
+                        .param("estimatedDurationMinutes", "7")
+                        .param("sortOrder", "3")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(multipart("/instructor/modules/{modulePublicId}/lessons", module.getPublicId())
+                        .file(new MockMultipartFile("mediaFile", "lesson.pdf", "application/pdf", "%PDF".getBytes()))
+                        .param("title", "PDF lesson")
+                        .param("description", "Lesson description")
+                        .param("lessonType", "PDF_DOCUMENT")
+                        .param("estimatedDurationMinutes", "8")
+                        .param("sortOrder", "4")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(multipart("/instructor/modules/{modulePublicId}/lessons", module.getPublicId())
+                        .file(new MockMultipartFile("mediaFile", "lesson.png", "image/png", new byte[] {1, 2, 3}))
+                        .param("title", "Image lesson")
+                        .param("description", "Lesson description")
+                        .param("lessonType", "IMAGE")
+                        .param("estimatedDurationMinutes", "9")
+                        .param("sortOrder", "5")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        entityManager.flush();
+        entityManager.clear();
+
+        var createdLessons = lessonRepository.findByModuleOrderBySortOrderAsc(module);
+        assertEquals(5, createdLessons.size());
+        assertEquals(List.of(
+                LessonType.RICH_TEXT,
+                LessonType.YOUTUBE_EMBED,
+                LessonType.VIDEO_UPLOAD,
+                LessonType.PDF_DOCUMENT,
+                LessonType.IMAGE
+        ), createdLessons.stream().map(Lesson::getLessonType).toList());
     }
 
     @Test
@@ -504,6 +812,53 @@ class SecurityAccessTests {
 
         assertThrows(org.springframework.security.access.AccessDeniedException.class,
                 () -> courseReviewService.approve(admin, adminCourse.getPublicId()));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin@abii.com",
+            authorities = {"ROLE_ADMIN", "ACCOUNT_ACTIVE"})
+    void adminCannotApproveOwnCourseThroughReviewController() throws Exception {
+        User admin = users.findByEmail("admin@abii.com").orElseThrow();
+        enableMfa(admin);
+        Course adminCourse = courseRepository.save(new Course(
+                admin,
+                "Admin self review web test",
+                "admin-self-review-web-test",
+                "Short description",
+                "Description",
+                BigDecimal.ZERO,
+                "ZAR",
+                CourseLevel.BEGINNER,
+                null
+        ));
+        CourseModule module = moduleRepository.save(new CourseModule(adminCourse, "Admin web module", "Module description", "Overview", false, 1));
+        lessonRepository.save(new Lesson(module, "Admin web lesson", "Lesson description", LessonType.RICH_TEXT, 8, "<p>Body</p>", null, null, 1));
+        adminCourse.submitForReview();
+        courseRepository.saveAndFlush(adminCourse);
+        entityManager.clear();
+
+        mockMvc.perform(get("/admin/courses/{id}/review", adminCourse.getPublicId())
+                        .sessionAttr(MfaAuthenticationState.VERIFIED, true))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("You cannot review a course you created.")));
+
+        mockMvc.perform(post("/admin/courses/{id}/approve", adminCourse.getPublicId()).with(csrf())
+                        .sessionAttr(MfaAuthenticationState.VERIFIED, true))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/courses/" + adminCourse.getPublicId() + "/review"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash().attribute("error", "Admins cannot review their own course."));
+
+        entityManager.flush();
+        entityManager.clear();
+        assertEquals(CourseStatus.PENDING_REVIEW, courseRepository.findByPublicId(adminCourse.getPublicId()).orElseThrow().getStatus());
+    }
+
+    private void enableMfa(User user) {
+        MfaCredential credential = mfaCredentials.findByUser(user)
+                .orElseGet(() -> new MfaCredential(user, "encrypted-test-secret"));
+        credential.enable(LocalDateTime.now());
+        mfaCredentials.saveAndFlush(credential);
     }
 
     @Test

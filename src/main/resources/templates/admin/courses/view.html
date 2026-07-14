@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/admin :: admin('Course Details', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="root-list-hero">
+        <div>
+            <p class="eyebrow" th:text="${course.status}">DRAFT</p>
+            <h1 th:text="${course.title}">Course</h1>
+            <p th:text="${course.shortDescription}">Short description</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-light" th:href="@{/admin/courses/{id}/edit(id=${course.publicId})}"><i class="bi bi-pencil"></i> Edit</a>
+            <a class="btn btn-primary" th:href="@{/instructor/courses/{id}/modules(id=${course.publicId})}"><i class="bi bi-layers"></i> Modules</a>
+            <a class="btn btn-light" th:href="@{/admin/courses/{id}/students(id=${course.publicId})}"><i class="bi bi-people"></i> Students</a>
+            <form th:action="@{/admin/courses/{id}/submit-review(id=${course.publicId})}" method="post">
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-send"></i> Submit for review</button>
+            </form>
+        </div>
+    </div>
+    <section class="abii-table-card p-4">
+        <div class="row g-4">
+            <div class="col-md-4"><p class="eyebrow">Level</p><strong th:text="${course.level}">BEGINNER</strong></div>
+            <div class="col-md-4"><p class="eyebrow">Price</p><strong th:text="${course.currencyCode + ' ' + course.price}">ZAR 0</strong></div>
+            <div class="col-md-4"><p class="eyebrow">Lessons</p><strong th:text="${lessonCount}">0</strong></div>
+            <div class="col-12"><p class="eyebrow">Description</p><p th:text="${course.description}">Description</p></div>
+        </div>
+    </section>
+    <section class="root-dashboard-grid">
+        <article class="root-card"><p class="eyebrow">Outcomes</p><ul class="mb-0"><li th:each="item : ${outcomes}" th:text="${item.text}">Outcome</li></ul></article>
+        <article class="root-card"><p class="eyebrow">Requirements</p><ul class="mb-0"><li th:each="item : ${requirements}" th:text="${item.text}">Requirement</li></ul></article>
+        <article class="root-card"><p class="eyebrow">Prerequisites</p><ul class="mb-0"><li th:each="item : ${prerequisites}" th:text="${item.text}">Prerequisite</li></ul></article>
+    </section>
+    <section class="abii-table-card p-4">
+        <h2>Review history</h2>
+        <div th:each="item : ${reviews}" class="border-bottom pb-3 mb-3">
+            <p class="eyebrow" th:text="${item.decision}">DECISION</p>
+            <p th:text="${item.comments}">Comments</p>
+            <small class="text-muted" th:text="${item.reviewer.email + ' - ' + #temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}">Reviewer</small>
+        </div>
+        <p class="text-muted" th:if="${#lists.isEmpty(reviews)}">No review comments yet.</p>
+    </section>
+</section>
+</html>

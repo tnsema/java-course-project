@@ -17,7 +17,15 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     boolean existsBySlug(String slug);
     boolean existsBySlugAndPublicIdNot(String slug, UUID publicId);
     List<Course> findByOwnerOrderByCreatedAtDesc(User owner);
+    List<Course> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
+    long countByOwner(User owner);
+    long countByOwnerId(Long ownerId);
+    long countByOwnerAndStatus(User owner, CourseStatus status);
+    long countByOwnerIdAndStatus(Long ownerId, CourseStatus status);
+    @EntityGraph(attributePaths = "owner")
     List<Course> findByStatusOrderByCreatedAtDesc(CourseStatus status);
+    long countByStatus(CourseStatus status);
+    @EntityGraph(attributePaths = "owner")
     List<Course> findByStatusNotOrderByCreatedAtDesc(CourseStatus status);
     List<Course> findAllByOrderByCreatedAtDesc();
 }

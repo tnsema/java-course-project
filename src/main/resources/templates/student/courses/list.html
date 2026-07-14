@@ -2,7 +2,12 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/student :: student('Courses', ~{::section})}">
 <section class="root-list-page">
     <div class="root-list-hero"><div><p class="eyebrow">Learn</p><h1>Courses</h1><p>Browse ABII courses available to students.</p></div></div>
-    <div class="root-dashboard-grid">
+    <section class="course-empty-state" th:if="${#lists.isEmpty(courses)}">
+        <i class="bi bi-book"></i>
+        <h2>There are no courses</h2>
+        <p>Published courses will appear here when they are available.</p>
+    </section>
+    <div class="course-card-grid" th:if="${!#lists.isEmpty(courses)}">
         <div th:each="courseItem : ${courses}">
             <div th:replace="~{fragments/course/course-card :: card(course=${courseItem})}"></div>
         </div>

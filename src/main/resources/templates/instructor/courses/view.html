@@ -11,6 +11,7 @@
         <div class="d-flex gap-2">
             <a class="btn btn-light" th:href="@{/instructor/courses/{id}/edit(id=${course.publicId})}"><i class="bi bi-pencil"></i> Edit</a>
             <a class="btn btn-primary" th:href="@{/instructor/courses/{id}/modules(id=${course.publicId})}"><i class="bi bi-layers"></i> Modules</a>
+            <a class="btn btn-light" th:href="@{/instructor/courses/{id}/students(id=${course.publicId})}"><i class="bi bi-people"></i> Students</a>
             <form th:action="@{/instructor/courses/{id}/submit-review(id=${course.publicId})}" method="post">
                 <button class="btn btn-outline-primary" type="submit"><i class="bi bi-send"></i> Submit for review</button>
             </form>

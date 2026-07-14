@@ -29,9 +29,72 @@ public class Payment {
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "verified_by") private User verifiedBy;
     @Column(name = "verified_at") private LocalDateTime verifiedAt;
     @Column(name = "verification_notes", length = 2000) private String verificationNotes;
+    @Column(name = "failure_reason", length = 2000) private String failureReason;
     @Column(name = "created_at", nullable = false) private LocalDateTime createdAt;
     @Column(name = "updated_at", nullable = false) private LocalDateTime updatedAt;
     protected Payment() {}
+    public Payment(Invoice invoice, PaymentProvider provider, PaymentMethod method) {
+        this.invoice = invoice;
+        this.student = invoice.getStudent();
+        this.course = invoice.getCourse();
+        this.provider = provider;
+        this.method = method;
+        this.amount = invoice.getAmount();
+        this.currencyCode = invoice.getCurrencyCode();
+        this.status = PaymentStatus.PENDING;
+    }
     @PrePersist void onCreate() { publicId = UUID.randomUUID(); createdAt = LocalDateTime.now(); updatedAt = createdAt; }
     @PreUpdate void onUpdate() { updatedAt = LocalDateTime.now(); }
+    public void submitManualProof(String proofOfPaymentPath) {
+        this.proofOfPaymentPath = proofOfPaymentPath;
+        this.status = PaymentStatus.AWAITING_VERIFICATION;
+        this.failureReason = null;
+    }
+    public void markProcessing(String providerReference) {
+        this.providerReference = providerReference;
+        this.status = PaymentStatus.PROCESSING;
+        this.failureReason = null;
+    }
+    public void markSuccessful(String providerReference) {
+        if (providerReference != null && !providerReference.isBlank()) this.providerReference = providerReference;
+        this.status = PaymentStatus.SUCCESS;
+        this.failureReason = null;
+    }
+    public void markFailed(String reason) {
+        this.status = PaymentStatus.FAILED;
+        this.failureReason = reason;
+    }
+    public void markCancelled(String reason) {
+        this.status = PaymentStatus.CANCELLED;
+        this.failureReason = reason;
+    }
+    public void verify(User verifier, String notes) {
+        this.verifiedBy = verifier;
+        this.verifiedAt = LocalDateTime.now();
+        this.verificationNotes = notes;
+        markSuccessful(this.providerReference);
+    }
+    public void reject(User verifier, String notes) {
+        this.verifiedBy = verifier;
+        this.verifiedAt = LocalDateTime.now();
+        this.verificationNotes = notes;
+        markFailed(notes == null || notes.isBlank() ? "Manual payment proof was rejected." : notes);
+    }
+    public Long getId() { return id; }
+    public UUID getPublicId() { return publicId; }
+    public Invoice getInvoice() { return invoice; }
+    public User getStudent() { return student; }
+    public Course getCourse() { return course; }
+    public PaymentProvider getProvider() { return provider; }
+    public PaymentMethod getMethod() { return method; }
+    public BigDecimal getAmount() { return amount; }
+    public String getCurrencyCode() { return currencyCode; }
+    public PaymentStatus getStatus() { return status; }
+    public String getProviderReference() { return providerReference; }
+    public String getProofOfPaymentPath() { return proofOfPaymentPath; }
+    public User getVerifiedBy() { return verifiedBy; }
+    public LocalDateTime getVerifiedAt() { return verifiedAt; }
+    public String getVerificationNotes() { return verificationNotes; }
+    public String getFailureReason() { return failureReason; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }

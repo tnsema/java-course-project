@@ -1,10 +1,26 @@
-<article th:fragment="card(course)" class="root-card" xmlns:th="http://www.thymeleaf.org">
-    <img th:if="${course.courseImagePath != null}" th:src="@{${course.courseImagePath}}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:1rem;margin-bottom:1rem">
-    <p class="eyebrow" th:text="${course.level}">BEGINNER</p>
-    <h2 class="h5" th:text="${course.title}">Course title</h2>
-    <p class="text-muted" th:text="${course.shortDescription}">Short description</p>
-    <div class="d-flex align-items-center justify-content-between gap-3">
-        <strong th:text="${course.currencyCode + ' ' + course.price}">ZAR 0</strong>
-        <a class="btn btn-primary btn-sm" th:href="@{/courses/{slug}(slug=${course.slug})}">View</a>
+<article th:fragment="card(course)" class="course-card" xmlns:th="http://www.thymeleaf.org">
+    <div class="course-card-media">
+        <img th:if="${course.courseImagePath != null and !#strings.isEmpty(course.courseImagePath)}" th:src="@{${course.courseImagePath}}" th:alt="${course.title}">
+        <div th:unless="${course.courseImagePath != null and !#strings.isEmpty(course.courseImagePath)}" class="course-card-placeholder" aria-hidden="true">
+            <i class="bi bi-book"></i>
+        </div>
     </div>
+    <a class="course-card-link"
+       th:href="${currentPath != null and #strings.startsWith(currentPath, '/student')} ? @{/student/courses/{slug}/learn(slug=${course.slug})} : @{/courses/{slug}(slug=${course.slug})}">
+        <h2 th:text="${course.title}">[NEW] AWS Certified Cloud Practitioner 2026</h2>
+    </a>
+    <p class="course-card-instructor" th:text="${course.owner != null ? course.owner.email : 'ABII instructor'}">Zeal Vora</p>
+    <div class="course-card-rating" aria-label="Course rating">
+        <strong>4.6</strong>
+        <span class="course-card-stars" aria-hidden="true">
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-half"></i>
+        </span>
+        <span class="course-card-reviews">(27,389)</span>
+    </div>
+    <strong class="course-card-price" th:text="${course.currencyCode == 'ZAR' ? 'R' + course.price : course.currencyCode + ' ' + course.price}">R299.99</strong>
+    <span class="course-card-premium"><i class="bi bi-patch-check"></i> Premium</span>
 </article>

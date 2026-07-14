@@ -1,6 +1,106 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/admin :: admin('Admin Dashboard', ~{::section})}">
-<section>
-    <h1 class="h3">Admin Dashboard</h1>
+<section class="root-dashboard">
+    <div class="root-hero">
+        <div class="root-hero-wave wave-one"></div>
+        <div class="root-hero-wave wave-two"></div>
+        <div class="root-hero-copy">
+            <p class="eyebrow">Admin overview</p>
+            <h1>Operational dashboard</h1>
+            <p>
+                ABII has <strong th:text="${publishedCourses}">0</strong> published courses,
+                <strong th:text="${pendingCourses}">0</strong> courses awaiting review,
+                and <strong th:text="${pendingApplications}">0</strong> instructor items pending.
+            </p>
+        </div>
+        <a class="root-hero-action" th:href="@{/admin/courses}">
+            Review courses <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="root-dashboard-grid">
+        <article class="root-card root-card-wide">
+            <div class="root-card-heading">
+                <div>
+                    <span>Course review</span>
+                    <strong th:text="${pendingCourses}">0</strong>
+                    <p><i class="bi bi-clipboard-check"></i> Courses currently waiting for administrator review</p>
+                </div>
+                <span class="root-card-icon"><i class="bi bi-journal-check"></i></span>
+            </div>
+        </article>
+
+        <article class="root-card root-goal-card">
+            <div class="root-ring" th:style="|--value:${courseReadiness}|">
+                <span th:text="${courseReadiness + '%'}">0%</span>
+            </div>
+            <h2>Published mix</h2>
+            <p th:text="${publishedCourses + ' published, ' + pendingCourses + ' pending'}">0 published</p>
+        </article>
+
+        <article class="root-stat-card">
+            <div>
+                <span>Students</span>
+                <strong th:text="${students}">0</strong>
+                <p>Learner accounts</p>
+            </div>
+            <small><i class="bi bi-person"></i> Accounts</small>
+        </article>
+
+        <article class="root-stat-card">
+            <div>
+                <span>Instructors</span>
+                <strong th:text="${instructors}">0</strong>
+                <p>Teaching accounts</p>
+            </div>
+            <small><i class="bi bi-person-workspace"></i> Creators</small>
+        </article>
+
+        <article class="root-card root-actions-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Review queue</h2>
+                    <p>Recent non-draft courses</p>
+                </div>
+            </div>
+            <div class="root-action-list" th:if="${!#lists.isEmpty(reviewableCourses)}">
+                <a th:each="course : ${reviewableCourses}" th:href="@{/admin/courses/{id}/review(id=${course.publicId})}">
+                    <i class="bi bi-journal-text"></i>
+                    <span th:text="${course.title}">Course</span>
+                    <small th:text="${course.status}">PENDING</small>
+                </a>
+            </div>
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(reviewableCourses)}">No courses are waiting for review.</p>
+        </article>
+
+        <article class="root-card root-health-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Operations</h2>
+                    <p>Enrollments, applications and notifications</p>
+                </div>
+            </div>
+            <div class="root-health-grid">
+                <div><span>Enrollments</span><strong th:text="${totalEnrollments}">0</strong></div>
+                <div><span>Pending payments</span><strong th:text="${pendingPayments}">0</strong></div>
+                <div><span>Applications</span><strong th:text="${pendingApplications}">0</strong></div>
+                <div><span>Failed notifications</span><strong th:text="${failedNotifications}">0</strong></div>
+            </div>
+        </article>
+
+        <article class="root-card root-actions-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Quick actions</h2>
+                    <p>Admin shortcuts</p>
+                </div>
+            </div>
+            <div class="root-action-list">
+                <a th:href="@{/admin/courses}"><i class="bi bi-journal-check"></i><span>Review courses</span><i class="bi bi-chevron-right"></i></a>
+                <a th:href="@{/admin/instructor-applications}"><i class="bi bi-person-workspace"></i><span>Review instructors</span><i class="bi bi-chevron-right"></i></a>
+                <a th:href="@{/notifications}"><i class="bi bi-bell"></i><span>Notifications</span><small th:text="${pendingNotifications}">0</small></a>
+            </div>
+        </article>
+    </div>
 </section>
 </html>

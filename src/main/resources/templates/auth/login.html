@@ -3,8 +3,14 @@
 <section class="auth-card">
     <h1 class="h3 mb-4">Sign in</h1>
     <div class="alert alert-danger" role="alert" th:if="${param.error}">Invalid email or password.</div>
+    <div class="alert alert-danger" role="alert" th:if="${param.oauth2Error}">Google sign-in is available only for student accounts with a verified email.</div>
     <div class="alert alert-success" role="alert" th:if="${param.logout}">You have been signed out.</div>
     <div class="alert alert-warning" role="alert" th:if="${param.expired}">Your session expired or was signed out elsewhere.</div>
+    <a th:if="${googleOAuthEnabled}" class="btn btn-light w-100 mb-3 oauth-login-button" th:href="@{/oauth2/authorization/google}">
+        <i class="bi bi-google"></i>
+        <span>Continue with Google</span>
+    </a>
+    <div th:if="${googleOAuthEnabled}" class="auth-divider"><span>or</span></div>
     <form th:action="@{/login}" method="post">
         <div class="mb-3">
             <label class="form-label" for="email">Email</label>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/admin :: admin('Payments', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="root-list-hero"><div><p class="eyebrow">Admin</p><h1>Manual payments</h1><p>Verify uploaded proof of payment before unlocking paid courses.</p></div></div>
+    <section class="abii-table-card">
+        <div class="abii-table-wrap">
+            <table class="abii-table">
+                <thead><tr><th>Student</th><th>Course</th><th>Invoice</th><th>Amount</th><th>Uploaded</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="payment : ${payments}">
+                    <td th:text="${payment.student.email}">student@example.com</td>
+                    <td th:text="${payment.course.title}">Course</td>
+                    <td th:text="${payment.invoice.invoiceNumber}">INV</td>
+                    <td th:text="${payment.currencyCode + ' ' + payment.amount}">ZAR 0</td>
+                    <td th:text="${#temporals.format(payment.createdAt, 'yyyy-MM-dd HH:mm')}">Date</td>
+                    <td class="text-end"><a class="btn btn-sm btn-light" th:href="@{/admin/payments/{id}(id=${payment.publicId})}">Review</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(payments)}"><td colspan="6" class="text-muted">No manual payments awaiting verification.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+</html>

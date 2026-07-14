@@ -9,4 +9,5 @@ import java.util.Optional;
 
 public interface CourseProgressRepository extends JpaRepository<CourseProgress, Long> {
     Optional<CourseProgress> findByStudentAndCourse(User student, Course course);
+    long countByStudent(User student);
 }

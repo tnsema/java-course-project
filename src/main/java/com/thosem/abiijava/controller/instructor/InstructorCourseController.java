@@ -10,6 +10,7 @@ import com.thosem.abiijava.repository.auth.UserRepository;
 import com.thosem.abiijava.service.course.CourseModuleService;
 import com.thosem.abiijava.service.course.CourseService;
 import com.thosem.abiijava.service.course.LessonService;
+import com.thosem.abiijava.service.learning.EnrollmentService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -26,9 +27,18 @@ public class InstructorCourseController {
     private final CourseService courses;
     private final CourseModuleService modules;
     private final LessonService lessons;
+    private final EnrollmentService enrollments;
     private final UserRepository users;
-    public InstructorCourseController(CourseService courses, CourseModuleService modules, LessonService lessons, UserRepository users) {
-        this.courses = courses; this.modules = modules; this.lessons = lessons; this.users = users;
+    public InstructorCourseController(CourseService courses, CourseModuleService modules, LessonService lessons, EnrollmentService enrollments, UserRepository users) {
+        this.courses = courses; this.modules = modules; this.lessons = lessons; this.enrollments = enrollments; this.users = users;
+    }
+    @GetMapping("/{publicId}/students")
+    public String enrolledStudents(Authentication authentication, @PathVariable UUID publicId, Model model) {
+        Course course = courses.byPublicId(publicId);
+        courses.requireOwner(currentUser(authentication), course);
+        model.addAttribute("course", course);
+        model.addAttribute("enrollments", enrollments.byCourse(course));
+        return "instructor/courses/students";
     }
     @GetMapping
     public String list(Authentication authentication, Model model) {

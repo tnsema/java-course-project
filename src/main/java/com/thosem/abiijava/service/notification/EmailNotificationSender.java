@@ -6,6 +6,7 @@ import com.thosem.abiijava.exception.NotificationDeliveryException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -49,6 +50,7 @@ public class EmailNotificationSender implements NotificationChannelSender {
         context.setVariable("message", notification.getDeliveryMessage());
         context.setVariable("recipientAddress", notification.getTargetAddress());
         context.setVariable("appName", "ABII");
+        context.setVariable("emailHeaderUrl", "cid:emailHeader");
 
         String html = templateEngine.process("email/notification", context);
 
@@ -63,6 +65,7 @@ public class EmailNotificationSender implements NotificationChannelSender {
             helper.setTo(notification.getTargetAddress());
             helper.setSubject(notification.getTitle());
             helper.setText(notification.getDeliveryMessage(), html);
+            helper.addInline("emailHeader", new ClassPathResource("static/images/email-header.png"), "image/png");
             javaMailSender.send(mimeMessage);
         } catch (MessagingException | MailException ex) {
             throw new NotificationDeliveryException("Email delivery failed: " + ex.getMessage(), ex);

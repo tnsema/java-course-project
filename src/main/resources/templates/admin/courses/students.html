@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/admin :: admin('Enrolled Students', ~{::section})}">
+<section class="root-list-page">
+    <div class="root-list-hero">
+        <div><p class="eyebrow">Students</p><h1 th:text="${course.title}">Course</h1><p>Students enrolled in this course.</p></div>
+        <a class="btn btn-light" th:href="@{/admin/courses/{id}(id=${course.publicId})}">Back to course</a>
+    </div>
+    <section class="abii-table-card">
+        <div class="abii-table-wrap">
+            <table class="abii-table">
+                <thead><tr><th>Student</th><th>Status</th><th>Enrolled</th><th>Activated</th></tr></thead>
+                <tbody>
+                    <tr th:each="enrollment : ${enrollments}">
+                        <td th:text="${enrollment.student.email}">student@example.com</td>
+                        <td><span class="abii-status" th:classappend="${enrollment.status.name() == 'ACTIVE'} ? ' status-active' : ' status-pending'" th:text="${enrollment.status}">ACTIVE</span></td>
+                        <td th:text="${#temporals.format(enrollment.enrolledAt, 'yyyy-MM-dd HH:mm')}">date</td>
+                        <td th:text="${enrollment.activatedAt != null ? #temporals.format(enrollment.activatedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="4" class="text-muted">No students enrolled yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/student :: student('My Courses', ~{::section})}">
+<section class="root-list-page">
+    <div class="root-list-hero"><div><p class="eyebrow">Learning</p><h1>My courses</h1><p>Courses you are enrolled in appear here.</p></div></div>
+    <section class="course-empty-state" th:if="${#lists.isEmpty(enrollments)}">
+        <i class="bi bi-book"></i>
+        <h2>No enrolled courses</h2>
+        <p>Browse courses and enroll to start learning.</p>
+        <a class="btn btn-primary" th:href="@{/student/courses}">Browse courses</a>
+    </section>
+    <div class="course-card-grid" th:if="${!#lists.isEmpty(enrollments)}">
+        <div th:each="enrollment : ${enrollments}">
+            <div th:replace="~{fragments/course/course-card :: card(course=${enrollment.course})}"></div>
+        </div>
+    </div>
+</section>
+</html>

@@ -26,7 +26,10 @@ public class Enrollment {
     @PrePersist void onCreate() { publicId = UUID.randomUUID(); createdAt = LocalDateTime.now(); updatedAt = createdAt; if (enrolledAt == null) enrolledAt = createdAt; }
     @PreUpdate void onUpdate() { updatedAt = LocalDateTime.now(); }
     public void activate() { status = EnrollmentStatus.ACTIVE; activatedAt = LocalDateTime.now(); }
+    public UUID getPublicId() { return publicId; }
     public User getStudent() { return student; }
     public Course getCourse() { return course; }
     public EnrollmentStatus getStatus() { return status; }
+    public LocalDateTime getEnrolledAt() { return enrolledAt; }
+    public LocalDateTime getActivatedAt() { return activatedAt; }
 }

@@ -1,15 +1,15 @@
 <div th:fragment="studentTabs" class="student-header" xmlns:th="http://www.thymeleaf.org">
     <div class="container-fluid">
         <nav class="student-tabs" aria-label="Student navigation">
-            <a class="active" th:href="@{/student/dashboard}">
+            <a th:classappend="${currentPath == '/student/dashboard'} ? ' active'" th:href="@{/student/dashboard}">
                 <i class="bi bi-grid"></i>
                 <span>Dashboard</span>
             </a>
-            <a th:href="@{/student/dashboard#courses}">
+            <a th:classappend="${#strings.startsWith(currentPath, '/student/my-courses')} ? ' active'" th:href="@{/student/my-courses}">
                 <i class="bi bi-book"></i>
                 <span>My courses</span>
             </a>
-            <a th:href="@{/student/courses}">
+            <a th:classappend="${#strings.startsWith(currentPath, '/student/courses')} ? ' active'" th:href="@{/student/courses}">
                 <i class="bi bi-mortarboard"></i>
                 <span>Browse</span>
             </a>

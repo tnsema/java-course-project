@@ -1,5 +1,5 @@
 <form th:fragment="form(action)" th:action="${action}" th:object="${lessonRequest}" method="post" enctype="multipart/form-data" class="lesson-builder" data-lesson-builder xmlns:th="http://www.thymeleaf.org">
-    <section class="lesson-builder-section" data-lesson-step="type">
+    <section class="lesson-builder-section" data-lesson-step="type" th:hidden="${lessonRequest.lessonType != null and #fields.hasErrors()}">
         <div class="lesson-builder-heading">
             <span class="lesson-step-number">1</span>
             <div>
@@ -30,7 +30,7 @@
         </div>
     </section>
 
-    <section class="lesson-builder-section" data-lesson-step="content" hidden>
+    <section class="lesson-builder-section" data-lesson-step="content" th:hidden="${!(lessonRequest.lessonType != null and #fields.hasErrors())}">
         <div class="lesson-builder-heading">
             <span class="lesson-step-number">2</span>
             <div>
@@ -53,7 +53,9 @@
             </div>
         </div>
 
-        <div id="lessonTypeFields" class="lesson-type-fields"></div>
+        <div id="lessonTypeFields" class="lesson-type-fields" th:with="lessonType=${lessonRequest.lessonType}">
+            <div th:if="${lessonRequest.lessonType != null and #fields.hasErrors()}" th:replace="~{fragments/lesson/lesson-type-fields :: fields}"></div>
+        </div>
 
         <div class="row g-3 align-items-end">
             <div class="col-md-4">

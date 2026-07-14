@@ -5,11 +5,14 @@ import com.thosem.abiijava.security.LoginFailureHandler;
 import com.thosem.abiijava.security.AuthenticationThrottleFilter;
 import com.thosem.abiijava.security.AbsoluteSessionLifetimeFilter;
 import com.thosem.abiijava.security.MfaEnforcementFilter;
+import com.thosem.abiijava.security.StudentOAuth2UserService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
@@ -30,6 +33,8 @@ public class SecurityConfig {
             HttpSecurity http,
             RoleBasedAuthenticationSuccessHandler authenticationSuccessHandler,
             LoginFailureHandler loginFailureHandler,
+            StudentOAuth2UserService studentOAuth2UserService,
+            ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository,
             AuthenticationThrottleFilter authenticationThrottleFilter,
             AbsoluteSessionLifetimeFilter absoluteSessionLifetimeFilter,
             MfaEnforcementFilter mfaEnforcementFilter
@@ -46,6 +51,8 @@ public class SecurityConfig {
                                 "/courses/**",
                                 "/account-setup",
                                 "/login",
+                                "/oauth2/**",
+                                "/login/oauth2/**",
                                 "/forgot-password",
                                 "/reset-password",
                                 "/mfa/challenge",
@@ -77,7 +84,19 @@ public class SecurityConfig {
                         .successHandler(authenticationSuccessHandler)
                         .failureHandler(loginFailureHandler)
                         .permitAll()
-                )
+                );
+
+        if (clientRegistrationRepository.getIfAvailable() != null) {
+            http.oauth2Login(oauth2 -> oauth2
+                    .loginPage("/login")
+                    .userInfoEndpoint(userInfo -> userInfo.userService(studentOAuth2UserService))
+                    .successHandler(authenticationSuccessHandler)
+                    .failureUrl("/login?oauth2Error")
+                    .permitAll()
+            );
+        }
+
+        http
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")

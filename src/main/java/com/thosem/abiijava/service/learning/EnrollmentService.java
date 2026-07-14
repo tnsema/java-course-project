@@ -8,6 +8,9 @@ import com.thosem.abiijava.repository.learning.EnrollmentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Optional;
+
 @Service
 public class EnrollmentService {
     private final EnrollmentRepository enrollments;
@@ -19,5 +22,25 @@ public class EnrollmentService {
     }
     public boolean hasActiveEnrollment(User student, Course course) {
         return enrollments.existsByStudentAndCourseAndStatus(student, course, EnrollmentStatus.ACTIVE);
+    }
+    public boolean hasEnrollment(User student, Course course) {
+        return enrollments.existsByStudentAndCourse(student, course);
+    }
+    public Optional<Enrollment> find(User student, Course course) {
+        return enrollments.findByStudentAndCourse(student, course);
+    }
+    public List<Enrollment> byStudent(User student) {
+        return enrollments.findByStudentOrderByEnrolledAtDesc(student);
+    }
+    public List<Enrollment> byCourse(Course course) {
+        return enrollments.findByCourseOrderByEnrolledAtDesc(course);
+    }
+    @Transactional
+    public Enrollment activate(User student, Course course) {
+        Enrollment enrollment = enroll(student, course);
+        if (enrollment.getStatus() != EnrollmentStatus.ACTIVE) {
+            enrollment.activate();
+        }
+        return enrollment;
     }
 }

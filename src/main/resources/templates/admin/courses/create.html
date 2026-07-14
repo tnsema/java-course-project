@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/admin :: admin('Create Course', ~{::section})}">
+<section class="root-list-page">
+    <div class="root-list-hero"><div><p class="eyebrow">New course</p><h1>Create course</h1><p>Add the course details first, then you can add modules.</p></div></div>
+    <div th:replace="~{fragments/course/course-form :: form(@{/admin/courses}, ${courseRequest}, 'Create course')}"></div>
+</section>
+</html>

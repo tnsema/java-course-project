@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/admin :: admin('Verify Payment', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="root-list-hero"><div><p class="eyebrow" th:text="${payment.status}">STATUS</p><h1 th:text="${payment.course.title}">Course</h1><p th:text="${payment.student.email}">student@example.com</p></div></div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="abii-table-card p-4">
+                <h2>Payment details</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><strong th:text="${payment.invoice.invoiceNumber}">INV</strong><p class="text-muted mb-0">Invoice</p></div>
+                    <div class="col-md-4"><strong th:text="${payment.currencyCode + ' ' + payment.amount}">ZAR 0</strong><p class="text-muted mb-0">Amount</p></div>
+                    <div class="col-md-4"><strong th:text="${#temporals.format(payment.createdAt, 'yyyy-MM-dd HH:mm')}">Date</strong><p class="text-muted mb-0">Uploaded</p></div>
+                </div>
+                <a class="btn btn-light" th:href="${payment.proofOfPaymentPath}" target="_blank" rel="noopener">
+                    <i class="bi bi-file-earmark-text"></i>
+                    Open proof
+                </a>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="root-card">
+                <h2>Decision</h2>
+                <form th:action="@{/admin/payments/{id}/verify(id=${payment.publicId})}" method="post">
+                    <textarea class="form-control mb-3" name="notes" rows="4" placeholder="Verification notes"></textarea>
+                    <button class="btn btn-primary w-100 mb-3" th:disabled="${payment.status.name() != 'AWAITING_VERIFICATION'}">Verify and unlock</button>
+                </form>
+                <form th:action="@{/admin/payments/{id}/reject(id=${payment.publicId})}" method="post">
+                    <textarea class="form-control mb-3" name="notes" rows="4" placeholder="Rejection reason"></textarea>
+                    <button class="btn btn-outline-danger w-100" th:disabled="${payment.status.name() != 'AWAITING_VERIFICATION'}">Reject proof</button>
+                </form>
+            </section>
+        </div>
+    </div>
+</section>
+</html>

@@ -25,6 +25,28 @@ public class Invoice {
     @Column(name = "created_at", nullable = false) private LocalDateTime createdAt;
     @Column(name = "updated_at", nullable = false) private LocalDateTime updatedAt;
     protected Invoice() {}
+    public Invoice(String invoiceNumber, User student, Course course, BigDecimal amount, String currencyCode, LocalDateTime dueAt) {
+        this.invoiceNumber = invoiceNumber;
+        this.student = student;
+        this.course = course;
+        this.amount = amount;
+        this.currencyCode = currencyCode == null || currencyCode.isBlank() ? "ZAR" : currencyCode;
+        this.dueAt = dueAt;
+        this.status = InvoiceStatus.PENDING;
+    }
     @PrePersist void onCreate() { publicId = UUID.randomUUID(); createdAt = LocalDateTime.now(); updatedAt = createdAt; }
     @PreUpdate void onUpdate() { updatedAt = LocalDateTime.now(); }
+    public void markPaid(LocalDateTime paidAt) { this.status = InvoiceStatus.PAID; this.paidAt = paidAt; }
+    public boolean isPaid() { return status == InvoiceStatus.PAID; }
+    public Long getId() { return id; }
+    public UUID getPublicId() { return publicId; }
+    public String getInvoiceNumber() { return invoiceNumber; }
+    public User getStudent() { return student; }
+    public Course getCourse() { return course; }
+    public BigDecimal getAmount() { return amount; }
+    public String getCurrencyCode() { return currencyCode; }
+    public InvoiceStatus getStatus() { return status; }
+    public LocalDateTime getDueAt() { return dueAt; }
+    public LocalDateTime getPaidAt() { return paidAt; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }

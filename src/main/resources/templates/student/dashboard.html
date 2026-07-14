@@ -1,18 +1,106 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/student :: student('Student Dashboard', ~{::section})}">
-<section class="container-fluid">
-    <h1 class="h3">Student Dashboard</h1>
-    <div id="courses" class="mt-4">
-        <h2 class="h5">My courses</h2>
-        <p class="text-muted">Your enrolled courses will appear here.</p>
+<section class="root-dashboard">
+    <div class="root-hero">
+        <div class="root-hero-wave wave-one"></div>
+        <div class="root-hero-wave wave-two"></div>
+        <div class="root-hero-copy">
+            <p class="eyebrow">Student overview</p>
+            <h1>Welcome back</h1>
+            <p>
+                You have <strong th:text="${totalEnrollments}">0</strong> enrolled courses,
+                <strong th:text="${activeEnrollments}">0</strong> active courses,
+                and <strong th:text="${pendingPayments}">0</strong> payments waiting.
+            </p>
+        </div>
+        <a class="root-hero-action" th:href="@{/student/courses}">
+            Browse courses <i class="bi bi-arrow-right"></i>
+        </a>
     </div>
-    <div id="exams" class="mt-4">
-        <h2 class="h5">Exams</h2>
-        <p class="text-muted">Upcoming exams will appear here.</p>
-    </div>
-    <div id="certificates" class="mt-4">
-        <h2 class="h5">Certificates</h2>
-        <p class="text-muted">Earned certificates will appear here.</p>
+
+    <div class="root-dashboard-grid">
+        <article class="root-card root-card-wide">
+            <div class="root-card-heading">
+                <div>
+                    <span>My courses</span>
+                    <strong th:text="${totalEnrollments}">0</strong>
+                    <p><i class="bi bi-book"></i> Courses you enrolled in across free and paid learning paths</p>
+                </div>
+                <span class="root-card-icon"><i class="bi bi-mortarboard"></i></span>
+            </div>
+        </article>
+
+        <article class="root-card root-goal-card">
+            <div class="root-ring" th:style="|--value:${paidCourseRate ?: 0}|">
+                <span th:text="${(paidCourseRate ?: 0) + '%'}">0%</span>
+            </div>
+            <h2>Paid courses</h2>
+            <p th:text="${(paidEnrollments ?: 0) + ' paid of ' + (totalEnrollments ?: 0) + ' enrolled'}">0 paid of 0 enrolled</p>
+        </article>
+
+        <article class="root-stat-card">
+            <div>
+                <span>Active courses</span>
+                <strong th:text="${activeEnrollments}">0</strong>
+                <p>Courses open for learning</p>
+            </div>
+            <small><i class="bi bi-unlock"></i> Ready</small>
+        </article>
+
+        <article class="root-stat-card">
+            <div>
+                <span>Pending payments</span>
+                <strong th:text="${pendingPayments}">0</strong>
+                <p>Paid courses not yet active</p>
+            </div>
+            <small><i class="bi bi-credit-card"></i> Payment</small>
+        </article>
+
+        <article id="courses" class="root-card root-actions-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Recent courses</h2>
+                    <p>Continue where you left off</p>
+                </div>
+            </div>
+            <div class="root-action-list" th:if="${!#lists.isEmpty(recentEnrollments)}">
+                <a th:each="enrollment : ${recentEnrollments}" th:href="@{/student/courses/{slug}/learn(slug=${enrollment.course.slug})}">
+                    <i class="bi bi-play-circle"></i>
+                    <span th:text="${enrollment.course.title}">Course</span>
+                    <small th:text="${enrollment.status}">ACTIVE</small>
+                </a>
+            </div>
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(recentEnrollments)}">You are not enrolled in any courses yet.</p>
+        </article>
+
+        <article id="exams" class="root-card root-health-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Learning signals</h2>
+                    <p>Progress, certificates and next steps</p>
+                </div>
+            </div>
+            <div class="root-health-grid">
+                <div><span>Progress records</span><strong th:text="${progressRecords}">0</strong></div>
+                <div><span>Certificates</span><strong th:text="${certificateCount}">0</strong></div>
+                <div><span>Pending payments</span><strong th:text="${pendingPayments}">0</strong></div>
+                <div><span>Next action</span><strong>Learn</strong></div>
+            </div>
+        </article>
+
+        <article id="certificates" class="root-card root-actions-card">
+            <div class="root-card-title">
+                <div>
+                    <h2>Quick actions</h2>
+                    <p>Student shortcuts</p>
+                </div>
+            </div>
+            <div class="root-action-list">
+                <a th:href="@{/student/my-courses}"><i class="bi bi-book"></i><span>Open my courses</span><i class="bi bi-chevron-right"></i></a>
+                <a th:href="@{/student/courses}"><i class="bi bi-search"></i><span>Browse catalog</span><i class="bi bi-chevron-right"></i></a>
+                <a th:href="@{/settings?tab=security}"><i class="bi bi-shield-lock"></i><span>Security settings</span><i class="bi bi-chevron-right"></i></a>
+            </div>
+        </article>
     </div>
 </section>
 </html>

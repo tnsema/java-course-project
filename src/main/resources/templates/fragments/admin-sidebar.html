@@ -2,7 +2,9 @@
     <p class="root-sidebar-label">Administration</p>
     <nav class="root-sidebar-nav">
         <a th:classappend="${currentPath == '/admin/dashboard'} ? 'active' : ''" th:href="@{/admin/dashboard}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
-        <a th:classappend="${#strings.startsWith(currentPath, '/admin/courses')} ? 'active' : ''" th:href="@{/admin/courses}"><i class="bi bi-journal-check"></i><span>Course review</span></a>
+        <a th:classappend="${currentPath == '/admin/courses' or #strings.endsWith(currentPath, '/review')} ? 'active' : ''" th:href="@{/admin/courses}"><i class="bi bi-journal-check"></i><span>Course review</span></a>
+        <a th:classappend="${currentPath == '/admin/courses/mine' or currentPath == '/admin/courses/create' or (#strings.startsWith(currentPath, '/admin/courses/') and !#strings.endsWith(currentPath, '/review'))} ? 'active' : ''" th:href="@{/admin/courses/mine}"><i class="bi bi-journals"></i><span>My courses</span></a>
+        <a th:classappend="${#strings.startsWith(currentPath, '/admin/payments')} ? 'active' : ''" th:href="@{/admin/payments}"><i class="bi bi-receipt"></i><span>Payments</span></a>
         <a th:classappend="${#strings.startsWith(currentPath, '/admin/instructor-applications')} ? 'active' : ''" th:href="@{/admin/instructor-applications}"><i class="bi bi-person-workspace"></i><span>Instructor applications</span></a>
     </nav>
 </aside>

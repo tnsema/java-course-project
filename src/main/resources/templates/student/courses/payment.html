@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/student :: student('Payment', ~{::section})}">
+<section class="root-list-page">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="root-list-hero"><div><p class="eyebrow">Payment</p><h1 th:text="${course.title}">Course</h1><p>Complete payment to unlock all paid modules.</p></div></div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <section class="abii-table-card p-4 mb-4">
+                <p class="eyebrow">Course</p>
+                <h2 th:text="${course.title}">Course title</h2>
+                <p class="text-muted" th:text="${course.shortDescription}">Description</p>
+                <div class="row g-3">
+                    <div class="col-6"><strong th:text="${course.currencyCode + ' ' + course.price}">ZAR 0</strong><p class="text-muted mb-0">Amount</p></div>
+                    <div class="col-6"><strong th:text="${invoice.invoiceNumber}">INV</strong><p class="text-muted mb-0">Invoice</p></div>
+                </div>
+                <hr>
+                <p class="eyebrow">Student</p>
+                <p class="mb-1" th:text="${student.email}">student@example.com</p>
+                <span class="abii-status status-pending" th:text="${enrollment.status}">PENDING_PAYMENT</span>
+            </section>
+            <section class="abii-table-card p-4">
+                <h2>Payment activity</h2>
+                <div th:each="payment : ${payments}" class="border-bottom pb-3 mb-3">
+                    <p class="eyebrow" th:text="${payment.provider + ' - ' + payment.status}">PAYMENT</p>
+                    <p class="mb-1" th:text="${payment.currencyCode + ' ' + payment.amount}">ZAR 0</p>
+                    <small class="text-muted" th:text="${#temporals.format(payment.createdAt, 'yyyy-MM-dd HH:mm')}">Date</small>
+                    <p class="text-muted mb-0" th:if="${payment.failureReason}" th:text="${payment.failureReason}">Reason</p>
+                </div>
+                <p class="text-muted mb-0" th:if="${#lists.isEmpty(payments)}">No payment attempts yet.</p>
+            </section>
+        </div>
+        <div class="col-lg-7">
+            <section class="abii-table-card p-4 mb-4">
+                <p class="eyebrow">PayPal</p>
+                <h2>Pay online</h2>
+                <p class="text-muted">Use PayPal checkout. Your course unlocks automatically after a successful capture.</p>
+                <form th:action="@{/student/courses/{slug}/payment/paypal(slug=${course.slug})}" method="post">
+                    <button class="btn btn-primary" type="submit" th:disabled="${!paypalEnabled}">
+                        <i class="bi bi-paypal"></i>
+                        Continue with PayPal
+                    </button>
+                    <p class="text-muted mt-3 mb-0" th:if="${!paypalEnabled}">PayPal is not enabled yet. Use manual payment for now.</p>
+                </form>
+            </section>
+            <section class="abii-table-card p-4">
+                <p class="eyebrow">Manual payment</p>
+                <h2>Upload proof of payment</h2>
+                <p class="text-muted" th:text="${manualPayment.instructions}">Pay outside the system, then upload proof.</p>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6" th:if="${!#strings.isEmpty(manualPayment.bankName)}"><strong th:text="${manualPayment.bankName}">Bank</strong><p class="text-muted mb-0">Bank</p></div>
+                    <div class="col-md-6" th:if="${!#strings.isEmpty(manualPayment.accountName)}"><strong th:text="${manualPayment.accountName}">Account</strong><p class="text-muted mb-0">Account name</p></div>
+                    <div class="col-md-6" th:if="${!#strings.isEmpty(manualPayment.accountNumber)}"><strong th:text="${manualPayment.accountNumber}">Number</strong><p class="text-muted mb-0">Account number</p></div>
+                    <div class="col-md-6" th:if="${!#strings.isEmpty(manualPayment.branchCode)}"><strong th:text="${manualPayment.branchCode}">Branch</strong><p class="text-muted mb-0">Branch code</p></div>
+                </div>
+                <form th:action="@{/student/courses/{slug}/payment/manual(slug=${course.slug})}" method="post" enctype="multipart/form-data">
+                    <label class="form-label" for="proof">Proof of payment</label>
+                    <input class="form-control mb-3" id="proof" name="proof" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+                    <button class="btn btn-outline-primary" type="submit">
+                        <i class="bi bi-upload"></i>
+                        Submit for verification
+                    </button>
+                </form>
+            </section>
+        </div>
+    </div>
+</section>
+</html>

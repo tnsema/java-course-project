@@ -4,7 +4,7 @@
 <body class="app-body">
 <div th:replace="~{fragments/app-header :: appHeader}"></div>
 <div class="student-layout">
-    <div th:replace="~{fragments/student-tabs :: studentTabs}"></div>
+    <div th:unless="${currentPath != null and (#strings.contains(currentPath, '/learn') or #strings.contains(currentPath, '/student-preview'))}" th:replace="~{fragments/student-tabs :: studentTabs}"></div>
     <main class="student-main"><div th:replace="${content}"></div></main>
 </div>
 <div th:replace="~{fragments/scripts :: scripts}"></div>

@@ -1,10 +1,136 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/student :: student(${course.title}, ~{::section})}">
-<section class="root-list-page">
+<section class="course-learning-page">
     <div th:replace="~{fragments/alerts :: alerts}"></div>
-    <div class="root-list-hero"><div><p class="eyebrow" th:text="${course.level}">BEGINNER</p><h1 th:text="${course.title}">Course</h1><p th:text="${course.shortDescription}">Description</p></div><form th:if="${!hasEnrollment}" th:action="@{/student/courses/{slug}/enroll(slug=${course.slug})}" method="post"><button class="root-hero-action">Enroll</button></form></div>
-    <section class="abii-table-card"><div class="abii-table-wrap"><table class="abii-table"><thead><tr><th>Lesson</th><th>Type</th><th>Access</th></tr></thead><tbody>
-        <tr th:each="lesson : ${lessons}"><td><a th:href="@{/student/lessons/{id}(id=${lesson.publicId})}" th:text="${lesson.title}">Lesson</a></td><td th:text="${lesson.lessonType}">Type</td><td><span class="abii-status" th:classappend="${lesson.module.freePreview or hasEnrollment} ? ' status-active' : ' status-locked'" th:text="${lesson.module.freePreview or hasEnrollment} ? 'Available' : 'Enrollment required'">Available</span></td></tr>
-    </tbody></table></div></section>
+
+    <div class="course-learning-shell">
+        <main class="course-learning-main">
+            <article class="course-learning-stage" th:if="${selectedLesson != null}">
+                <div class="course-learning-content">
+                    <a class="course-learning-back"
+                       th:href="${reviewerPreview == true} ? @{${previewBackUrl}} : @{/student/my-courses}"
+                       aria-label="Back">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                    <p class="course-learning-kicker" th:text="${course.title}">Course title</p>
+                    <h1 th:text="${selectedLesson.title}">Lesson title</h1>
+                    <p class="course-learning-description" th:if="${selectedLesson.description != null and !#strings.isEmpty(selectedLesson.description)}"
+                       th:text="${selectedLesson.description}">Lesson description</p>
+                    <div class="course-learning-viewer">
+                        <div th:replace="~{fragments/lesson/lesson-viewer :: viewer(${selectedLesson})}"></div>
+                    </div>
+                </div>
+                <a class="course-learning-next"
+                   th:href="${reviewerPreview == true} ? @{${previewBasePath}} : @{/student/courses/{slug}/learn(slug=${course.slug})}"
+                   aria-label="Open next lesson">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </article>
+
+            <section class="course-learning-stage course-learning-empty" th:if="${selectedLesson == null}">
+                <i class="bi bi-lock"></i>
+                <h1>No lesson available</h1>
+                <p>This course has no accessible lessons yet. Free preview lessons or paid access will appear here.</p>
+                <a th:if="${hasEnrollment and !hasActiveEnrollment}" class="btn btn-primary" th:href="@{/student/courses/{slug}/payment(slug=${course.slug})}">Go to payment</a>
+                <form th:if="${!hasEnrollment}" th:action="@{/student/courses/{slug}/enroll(slug=${course.slug})}" method="post">
+                    <button class="btn btn-primary">Enroll</button>
+                </form>
+            </section>
+
+            <div class="course-learning-controls" th:if="${selectedLesson != null}">
+                <div class="course-learning-tools">
+                    <button type="button" aria-label="Settings"><i class="bi bi-gear"></i></button>
+                    <button type="button" aria-label="Theater mode"><i class="bi bi-arrows-angle-expand"></i></button>
+                    <button type="button" aria-label="Previous lesson"><i class="bi bi-arrow-left-short"></i></button>
+                    <button type="button" aria-label="Next lesson"><i class="bi bi-arrow-right-short"></i></button>
+                </div>
+            </div>
+
+            <section class="course-learning-details" th:if="${selectedLesson != null}">
+                <nav class="course-learning-tabs" aria-label="Lesson tools">
+                    <button type="button" aria-label="Search"><i class="bi bi-search"></i></button>
+                    <a class="active" href="#overview">Overview</a>
+                    <a href="#qa">Q&amp;A</a>
+                    <a href="#notes">Notes</a>
+                    <a href="#announcements">Announcements</a>
+                    <a href="#reviews">Reviews</a>
+                    <a href="#learning-tools">Learning tools</a>
+                </nav>
+
+                <div class="course-learning-reminders" id="learning-tools">
+                    <h2>Learning reminders</h2>
+                    <p>Set up push notifications or calendar events to stay on track for your learning goals.</p>
+                    <form th:if="${reviewerPreview != true}" th:action="@{/student/lessons/{id}/complete(id=${selectedLesson.publicId})}" method="post">
+                        <button class="course-learning-reminder-button" type="submit">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Mark lesson as complete</span>
+                        </button>
+                    </form>
+                    <a th:if="${reviewerPreview == true}" class="course-learning-reminder-button" th:href="@{${previewBackUrl}}">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Back to review</span>
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <aside class="course-learning-sidebar" aria-label="Course content">
+            <header class="course-learning-cert">
+                <div class="course-learning-badge">
+                    <i class="bi bi-award-fill"></i>
+                </div>
+                <div>
+                    <strong>Set a certification due date</strong>
+                    <span th:text="${course.title}">Course title</span>
+                </div>
+                <i class="bi bi-chevron-down"></i>
+            </header>
+
+            <div class="course-learning-sidebar-tabs">
+                <button class="active" type="button">Course content</button>
+                <button type="button"><i class="bi bi-stars"></i> AI Assistant</button>
+                <span><i class="bi bi-layout-sidebar-inset-reverse"></i></span>
+                <span><i class="bi bi-x-lg"></i></span>
+            </div>
+
+            <div class="course-learning-modules">
+                <section class="course-learning-module" th:each="module, moduleStat : ${modules}">
+                    <details th:open="${selectedLesson == null or selectedLesson.module.publicId == module.publicId}">
+                        <summary>
+                            <span th:text="${'Section ' + (moduleStat.index + 1) + ': ' + module.title}">Section title</span>
+                            <i th:if="${!module.freePreview and !hasActiveEnrollment}" class="bi bi-lock" title="Payment required"></i>
+                            <i class="bi bi-chevron-down"></i>
+                        </summary>
+                        <ol>
+                            <li th:each="lesson, lessonStat : ${lessons}" th:if="${lesson.module.publicId == module.publicId}">
+                                <a th:if="${module.freePreview or hasActiveEnrollment}"
+                                   th:classappend="${selectedLesson != null and selectedLesson.publicId == lesson.publicId} ? ' active'"
+                                   th:href="${reviewerPreview == true} ? @{${previewBasePath + '/' + lesson.publicId}} : @{/student/courses/{slug}/learn/{lessonId}(slug=${course.slug}, lessonId=${lesson.publicId})}">
+                                    <span class="course-learning-check">
+                                        <i th:class="${selectedLesson != null and selectedLesson.publicId == lesson.publicId} ? 'bi bi-play-fill' : 'bi bi-check-lg'"></i>
+                                    </span>
+                                    <span class="course-learning-lesson-copy">
+                                        <strong th:text="${(lessonStat.index + 1) + '. ' + lesson.title}">1. Lesson</strong>
+                                        <small>
+                                            <i th:class="${lesson.lessonType.name() == 'RICH_TEXT' or lesson.lessonType.name() == 'PDF_DOCUMENT'} ? 'bi bi-file-text' : 'bi bi-play-btn'"></i>
+                                            <span th:text="${lesson.estimatedDurationMinutes != null ? lesson.estimatedDurationMinutes + 'min' : lesson.lessonType}">2min</span>
+                                        </small>
+                                    </span>
+                                </a>
+                                <a th:unless="${module.freePreview or hasActiveEnrollment}" class="locked"
+                                   th:href="@{/student/courses/{slug}/payment(slug=${course.slug})}">
+                                    <span class="course-learning-check"><i class="bi bi-lock-fill"></i></span>
+                                    <span class="course-learning-lesson-copy">
+                                        <strong th:text="${(lessonStat.index + 1) + '. ' + lesson.title}">1. Lesson</strong>
+                                        <small>Payment required</small>
+                                    </span>
+                                </a>
+                            </li>
+                        </ol>
+                    </details>
+                </section>
+            </div>
+        </aside>
+    </div>
 </section>
 </html>
